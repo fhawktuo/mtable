@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 本机 Linux 服务端构建。所有路径映射只对本次调用有效。
+# Linux 单文件发行版，先执行 pnpm --dir web build。所有路径映射只对本次调用有效。
 set -euo pipefail
 cd "$(dirname "$0")/.."
 root=$(pwd -P)
@@ -26,7 +26,7 @@ remap "$root" /build/mtable
 if [[ "$target" = /* ]]; then remap "$target" /build/target; fi
 
 CARGO_ENCODED_RUSTFLAGS="$flags" SQLX_OFFLINE=true \
-  cargo build --locked --release --target-dir "$target" -p mt-server
+  cargo build --locked --release --target-dir "$target" -p mt-server --features embed-web
 binary="$target/${CARGO_BUILD_TARGET:+$CARGO_BUILD_TARGET/}release/mt-server"
 test -x "$binary"
 for prefix in "${prefixes[@]}"; do

@@ -7,6 +7,9 @@ rust-version.workspace = true
 publish.workspace = true
 description = "后台任务：历史合并（drain）、Webhook 投递、自动化执行、附件缩略图、索引后台建"
 
+[features]
+embed-report = []
+
 [dependencies]
 mt-core.workspace = true
 mt-flow.workspace = true

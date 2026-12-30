@@ -8,6 +8,9 @@ publish.workspace = true
 description = "二进制入口：读配置、连库、跑迁移、起 HTTP 服务"
 build = "build.rs"
 
+[features]
+embed-web = ["mt-worker/embed-report"]
+
 [dependencies]
 mt-core.workspace = true
 mt-db.workspace = true

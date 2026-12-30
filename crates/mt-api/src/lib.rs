@@ -534,6 +534,9 @@ pub fn router(state: AppState) -> Router {
 /// 其余路径有前端目录就回退 `index.html`（History 路由），没有也是 JSON 404。
 async fn fallback(State(st): State<AppState>, uri: Uri, req: Request) -> Response {
     let is_api = uri.path() == "/api" || uri.path().starts_with("/api/");
+    if !is_api && let Some(serve) = st.embedded_web {
+        return serve(req.method(), uri.path());
+    }
     let Some(dir) = st.web_dir.filter(|_| !is_api) else {
         return error::route_not_found(uri).await.into_response();
     };

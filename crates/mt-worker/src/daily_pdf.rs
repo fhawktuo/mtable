@@ -13,15 +13,19 @@ pub(super) fn chromium() -> Option<PathBuf> {
         })
 }
 
-fn assets_dir() -> PathBuf {
-    std::env::var_os("MT_REPORT_WEB_DIR")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| {
-            std::env::var_os("MT_WEB_DIR").map_or_else(
-                || PathBuf::from("web/dist/report"),
-                |path| PathBuf::from(path).join("report"),
-            )
-        })
+// None 表示使用与服务端一同编译的日报页面。显式设置的路径总是优先。
+fn assets_dir() -> Option<PathBuf> {
+    if let Some(dir) = std::env::var_os("MT_REPORT_WEB_DIR") {
+        return Some(PathBuf::from(dir));
+    }
+    if let Some(dir) = std::env::var_os("MT_WEB_DIR") {
+        return Some(PathBuf::from(dir).join("report"));
+    }
+    if cfg!(feature = "embed-report") {
+        None
+    } else {
+        Some(PathBuf::from("web/dist/report"))
+    }
 }
 
 /// 文件存在不代表容器允许运行浏览器。用固定数据实际生成一次 PDF，限时以免卡住启动。
@@ -42,13 +46,14 @@ pub async fn report_pdf_issue() -> Option<&'static str> {
     }
 }
 
-fn prerequisites(browser: Option<PathBuf>, assets: PathBuf) -> Option<&'static str> {
+fn prerequisites(browser: Option<PathBuf>, assets: Option<PathBuf>) -> Option<&'static str> {
     if !browser.is_some_and(|p| p.is_file()) {
         return Some("未找到浏览器，请检查 MT_REPORT_CHROME");
     }
-    if !["report.js", "report.css"]
-        .iter()
-        .all(|name| assets.join(name).is_file())
+    if let Some(assets) = assets
+        && !["report.js", "report.css"]
+            .iter()
+            .all(|name| assets.join(name).is_file())
     {
         return Some("缺少日报脚本或样式，请检查 MT_REPORT_WEB_DIR");
     }
@@ -60,19 +65,19 @@ fn pdf_files_are_checked_independently() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().to_owned();
     assert!(
-        prerequisites(None, path.clone())
+        prerequisites(None, Some(path.clone()))
             .unwrap()
             .contains("MT_REPORT_CHROME")
     );
     let browser = Some(std::env::current_exe().unwrap());
     std::fs::write(path.join("report.js"), "").unwrap();
     assert!(
-        prerequisites(browser.clone(), path.clone())
+        prerequisites(browser.clone(), Some(path.clone()))
             .unwrap()
             .contains("MT_REPORT_WEB_DIR")
     );
     std::fs::write(path.join("report.css"), "").unwrap();
-    assert_eq!(prerequisites(browser, path), None);
+    assert_eq!(prerequisites(browser, Some(path)), None);
 }
 
 pub(super) async fn render(day: &str, content: &Value) -> Result<Option<Vec<u8>>, String> {
@@ -83,11 +88,28 @@ pub(super) async fn render(day: &str, content: &Value) -> Result<Option<Vec<u8>>
     let input = dir.path().join("report.html");
     let output = dir.path().join("report.pdf");
     let body = if let Some(snapshot) = content.get("snapshot") {
-        let assets = assets_dir();
-        for asset in ["report.js", "report.css"] {
-            tokio::fs::copy(assets.join(asset), dir.path().join(asset))
-                .await
-                .map_err(|e| format!("读取日报静态资源 {asset} 失败：{e}"))?;
+        if let Some(assets) = assets_dir() {
+            for asset in ["report.js", "report.css"] {
+                tokio::fs::copy(assets.join(asset), dir.path().join(asset))
+                    .await
+                    .map_err(|e| format!("读取日报静态资源 {asset} 失败：{e}"))?;
+            }
+        } else {
+            #[cfg(feature = "embed-report")]
+            for (name, bytes) in [
+                (
+                    "report.js",
+                    &include_bytes!("../../../web/dist/report/report.js")[..],
+                ),
+                (
+                    "report.css",
+                    &include_bytes!("../../../web/dist/report/report.css")[..],
+                ),
+            ] {
+                tokio::fs::write(dir.path().join(name), bytes)
+                    .await
+                    .map_err(|e| e.to_string())?;
+            }
         }
         snapshot_document(day, snapshot)
     } else {

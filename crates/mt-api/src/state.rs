@@ -29,6 +29,8 @@ use crate::identity::{
 };
 use crate::live::Hub;
 
+pub type WebHandler = fn(&axum::http::Method, &str) -> axum::response::Response;
+
 /// 请求共享状态。只放「整个进程一份」的东西；每请求的数据（身份）走提取器。
 #[derive(Clone)]
 pub struct AppState {
@@ -37,6 +39,8 @@ pub struct AppState {
     /// 前端静态文件目录（MT_WEB_DIR）。目录里有 index.html 才算启用：
     /// 启用后非 /api 的未知路径回退到它（前端用 History 路由），否则一律 JSON 404。
     pub web_dir: Option<PathBuf>,
+    /// 单文件发行版在启动时提供静态文件处理函数，API 请求不会进入这里。
+    pub embedded_web: Option<WebHandler>,
     /// 登录失败的限流（进程内，合同 API-M4 §1.3）。
     pub login_throttle: Arc<LoginThrottle>,
     /// 公开链接密码错误的限流（合同 API-M11 §2.2）：同一 IP 对同一条链接错够次数先拒，不再校验密码。
@@ -125,6 +129,7 @@ impl AppState {
             pools,
             started_at: Instant::now(),
             web_dir: None,
+            embedded_web: None,
             login_throttle: new_login_throttle(),
             share_throttle: new_share_throttle(),
             share_open_throttle: new_share_open_throttle(),

@@ -1,4 +1,9 @@
+#[cfg(feature = "embed-web")]
+mod bundle;
+
 fn main() {
+    #[cfg(feature = "embed-web")]
+    bundle::generate();
     // 把 git 短哈希嵌进二进制：`mtable --version` 与 /readyz 可见。
     // 优先级：环境变量 MT_GIT_HASH（docker 构建时没有 .git，由 --build-arg 传入）> git > "unknown"。
     println!("cargo:rerun-if-env-changed=MT_GIT_HASH");

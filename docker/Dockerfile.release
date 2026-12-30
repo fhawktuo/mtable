@@ -1,0 +1,17 @@
+# GitHub 发行镜像使用与下载包完全相同的单文件程序。
+FROM debian:bookworm-slim
+ARG MT_WITH_CHROMIUM=1
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates $(if [ "$MT_WITH_CHROMIUM" = 1 ]; then echo chromium chromium-sandbox fonts-noto-cjk; fi) \
+ && rm -rf /var/lib/apt/lists/* \
+ && useradd --system --uid 10001 --home /app mtable \
+ && mkdir -p /data/storage /app \
+ && chown -R mtable:mtable /data /app
+COPY mtable /usr/local/bin/mtable
+COPY LICENSE NOTICE THIRD_PARTY_NOTICES.txt /usr/share/doc/mtable/
+USER mtable
+WORKDIR /app
+ENV MT_BIND=0.0.0.0:8080 MT_STORAGE_DIR=/data/storage
+EXPOSE 8080
+HEALTHCHECK --interval=15s --timeout=3s --start-period=10s --retries=3 CMD ["/usr/local/bin/mtable", "healthcheck"]
+ENTRYPOINT ["/usr/local/bin/mtable"]

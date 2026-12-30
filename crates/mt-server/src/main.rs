@@ -16,6 +16,8 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 pub const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const GIT_HASH: &str = env!("MT_GIT_HASH");
 
+#[cfg(feature = "embed-web")]
+mod embedded;
 mod logging;
 
 /// 启动参数：监听地址与数据库怎么连。其余可改的都在系统设置里（页面上配）。
@@ -115,6 +117,7 @@ async fn main() {
     };
     let pg_version = pools.server_version.clone();
     let pools = Arc::new(pools);
+    let embedded = cfg!(feature = "embed-web") && std::env::var_os("MT_WEB_DIR").is_none();
     let runtime = state::RuntimeInfo {
         version: APP_VERSION.to_string(),
         git: GIT_HASH.to_string(),
@@ -125,7 +128,11 @@ async fn main() {
             data: boot.db.data_max,
             ddl: boot.db.ddl_max,
         },
-        web_dir: web_dir.as_ref().map(|d| d.display().to_string()),
+        web_dir: if embedded {
+            Some("embedded".to_owned())
+        } else {
+            web_dir.as_ref().map(|d| d.display().to_string())
+        },
         log_format: std::env::var("MT_LOG_FORMAT")
             .ok()
             .filter(|v| v.trim().eq_ignore_ascii_case("json"))
@@ -137,9 +144,17 @@ async fn main() {
         push_configured: mt_notify::push::Sender::configured().is_some(),
         model_key_set: std::env::var("MT_MODEL_SECRET_KEY").is_ok_and(|v| !v.trim().is_empty()),
     };
-    let app_state = AppState::new(pools.clone())
-        .with_web_dir(web_dir)
-        .with_runtime(runtime);
+    let mut app_state = AppState::new(pools.clone()).with_runtime(runtime);
+    // 显式目录和空字符串保留原有语义。未配置时不读取工作目录下同名文件。
+    if embedded {
+        #[cfg(feature = "embed-web")]
+        {
+            app_state.embedded_web = Some(embedded::serve);
+            tracing::info!("serving embedded web assets");
+        }
+    } else {
+        app_state = app_state.with_web_dir(web_dir);
+    }
     if let Some(dir) = &app_state.web_dir {
         tracing::info!(dir = %dir.display(), "serving web assets");
     }

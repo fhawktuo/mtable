@@ -4,11 +4,13 @@ mtable 是一款可自托管的开源多维表格，适合家庭和小团队共�
 
 同一张任务表，可以用网格批量录入，用看板跟进状态，用日历查看截止日期。关联客户、商品和订单后，还可以在仪表盘里按月汇总销售额。
 
-[快速开始](#快速开始) · [使用示例](docs/使用示例.md) · [部署与升级](docs/部署.md) · [开发](#本地开发) · [接口文档](docs/README.md#接口) · [参与贡献](CONTRIBUTING.md) · [Apache-2.0](LICENSE)
+[快速开始](#快速开始) · [发行版](docs/发布.md) · [使用示例](docs/使用示例.md) · [部署与升级](docs/部署.md) · [开发](#本地开发) · [接口文档](docs/README.md#接口) · [参与贡献](CONTRIBUTING.md) · [Apache-2.0](LICENSE)
 
 ![按任务状态分组的网格，显示负责人、截止日期和预算](docs/shots/m2-grid.png)
 
 ## 快速开始
+
+[GitHub Releases](https://github.com/fhawktuo/mtable/releases) 提供已发布版本的 Linux 单文件程序。镜像和下载方法见[发行版指南](docs/发布.md)。尚无版本时，可使用下面的源码构建方式。
 
 在已安装 Docker 和 Docker Compose v2 的机器上，将源码下载或克隆到本地，进入仓库根目录。以下命令从源码构建应用，并启动 PostgreSQL 16。
 
@@ -66,7 +68,7 @@ pnpm --dir web dev
 
 连接 Compose 中的应用时，改用 `MT_API_TARGET=http://127.0.0.1:8180 pnpm --dir web dev`。其他后端地址也可用 `MT_API_TARGET` 指定。
 
-`pnpm --dir web build` 生成 `web/dist`，包括独立的日报页面。服务端可以托管这个目录，单独的服务端二进制不含前端资源。PDF 日报另需 Chromium 和中文字体。
+`pnpm --dir web build` 生成 `web/dist`，包括独立的日报页面。默认 Cargo 构建从这个目录托管网页。GitHub 发行版直接内置网页和日报资源。PDF 日报另需 Chromium 和中文字体。
 
 ## 参与项目
 
