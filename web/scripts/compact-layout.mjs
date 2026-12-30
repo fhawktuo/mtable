@@ -32,7 +32,7 @@ export async function checkCompactLayout({ base, page, evaluate, wait, click, cl
       const area = document.querySelector(root);
       const rect = area.getBoundingClientRect();
       const issues = [];
-      if (area.scrollWidth > area.clientWidth + 1 || rect.left < -1 || rect.right > innerWidth + 1) issues.push([root, area.scrollWidth, area.clientWidth]);
+      if (area.scrollWidth > area.clientWidth + 1 || rect.left < -1 || rect.right > innerWidth + 1) issues.push([root, area.scrollWidth, area.clientWidth, rect.left, rect.right, innerWidth]);
       const items = [...area.querySelectorAll(controls)];
       if (!items.length) issues.push(['未找到', controls]);
       for (const node of items) {
@@ -131,11 +131,20 @@ export async function checkCompactLayout({ base, page, evaluate, wait, click, cl
     await clickText('Webhook', '.ant-dropdown-menu-title-content');
     await wait('document.querySelector("[data-webhook-empty]")');
     await click('[data-webhook-empty] button');
-    await wait('document.querySelector("[data-webhook-options]")');
+    // 抽屉滑入和宽度变化都可能移动左边缘。先等它完全进入视口，再逐档缩窄。
+    const waitForDrawer = () => wait(`(() => {
+      const options = document.querySelector('.ant-drawer-open [data-webhook-options]');
+      const rect = options?.getBoundingClientRect();
+      if (!rect?.width || rect.left < -1 || rect.right > innerWidth + 1) return false;
+      for (let node = options; node; node = node.parentElement) {
+        if (node.getAnimations().some(a => a.playState === 'running' || a.pending)) return false;
+      }
+      return true;
+    })()`);
+    await waitForDrawer();
     for (const width of [360, 320]) {
       await resize(width, 740);
-      // 抽屉仍在滑入时宽度已确定，待面板进入视口后再检查开关位置。
-      await wait('document.querySelector("[data-webhook-options]")?.getBoundingClientRect().right <= innerWidth');
+      await waitForDrawer();
       await fits('[data-webhook-options]', '[role=switch],.ant-segmented,.ant-input-number');
     }
     const toggle = '[data-webhook-options] [role=switch]';
