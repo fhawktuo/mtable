@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>p10 · 自动化列表</title><link rel="stylesheet" href="wire.css"><script src="wire.js"></script></head>
+<body>
+<div class="wrap"><div class="frame" data-scope></div>
+<aside class="notes">
+  <h1>p10 自动化列表</h1><div class="sub"><span class="tag p0">P0</span><span class="tag route">/:baseId/automations</span></div>
+  <p>自动化挂在 <b>Base</b> 下（不是表下），因为一条自动化常常跨表。形态是 <b>1 个触发器 + 有序步骤</b>，没有画布（§6 第 11 条）。</p>
+  <h3>关键交互</h3>
+  <ol>
+    <li><i class="n">1</i> 每行：名称 / 触发器一句话摘要（<b>人能读</b>：「定时提醒 · 任务.截止日期 − 3 天」）/ 启停开关 / 最近一次运行 / 30 天运行次数 / ⋯（复制 / 导出 / 删除）。</li>
+    <li><i class="n">2</i> 启停开关<b>即时生效</b>，不需要发布；配置改动才需要发布（p11）。</li>
+    <li><i class="n">3</i> 最近一次失败标红并显示<b>错误码</b>，点进去 p12。</li>
+    <li><i class="n">4</i> 新建：先选触发器（9 种）→ 进编辑器。</li>
+    <li>顶部月度用量（配额：单 Base 每分钟 60 次，说明书 §5）。</li>
+  </ol>
+  <h3>九种触发器（P0）</h3>
+  <p>记录创建 · 记录更新（可限定监听字段）· 记录进入条件（边界触发一次）· 定时（Cron / 自然语）· <b>定时提醒（相对日期）</b> · 表单提交 · 按钮点击 · 入站 Webhook（P1）· 连接器事件（P1）</p>
+  <h3>接口</h3><p><code>GET|POST /tables/:tableId/automations</code>（实际按 baseId）· <code>PATCH /automations/:id</code>（enabled / name）· <code>GET /automations/:id/runs?status=failed</code></p>
+  <div class="nav"><a href="p09-dashboard-edit.html">← p09</a><a href="p11-automation-edit.html">p11 编辑器 →</a></div>
+</aside></div>
+<script>
+(function () {
+  var main = W.shell({ rail: 'base', auto: 'a1' });
+  var rows = [
+    ['到期前 3 天提醒', '⏰ 定时提醒 · 任务.截止日期 − 3 天 · 每天 08:00', 1, '今天 08:00', 'ok', 62],
+    ['记一笔后更新余额', '＋ 记录创建 · 收支流水', 1, '1 小时前', 'ok', 38],
+    ['每月 1 号月结', '◷ 定时 · 每月 1 日 09:00', 1, '12-01 09:00', 'ok', 12],
+    ['表单提交通知', '✎ 表单提交 · 任务录入表单', 0, '12-05 21:40', 'err', 7],
+    ['一键完成', '▭ 按钮点击 · 任务.「完成」', 1, '昨天', 'ok', 23]
+  ];
+  var list = '<div class="auto-list"><div class="al alh"><span></span><span>名称</span><span>触发器</span><span>最近运行</span><span>30 天</span><span>启用</span><span></span></div>' + rows.map(function (r, i) {
+    return '<a class="al" href="p11-automation-edit.html"' + (i === 3 ? ' data-x="1"' : '') + '><span class="badge" style="font-size:14px">' + r[1][0] + '</span><span><b>' + r[0] + '</b>' + (i === 3 ? '<i class="n">3</i>' : '') + '<div class="mut">' + r[1].slice(2) + '</div></span><span></span>'
+      + '<span><span class="badge ' + r[4] + '">' + (r[4] === 'ok' ? '✓ ' : '✗ ') + r[3] + '</span>' + (r[4] === 'err' ? '<div class="badge err" style="margin-top:3px">WEBHOOK_TARGET_REJECTED</div>' : '') + '</span><span class="mut">' + r[5] + ' 次</span><span><span class="switch' + (r[2] ? ' on' : '') + '"></span></span><span class="mut">⋯</span></a>';
+  }).join('') + '</div>';
+  main.innerHTML = '<div class="topbar"><span class="title">自动化</span><span class="badge">5 条 · 4 条启用</span><div class="spacer"></div><span class="mut">本月已运行 142 次 · 失败 2</span><a class="btn pri">＋ 新建自动化<i class="n">4</i></a></div>'
+    + '<div class="body">' + list + '</div>';
+})();
+</script>
+</body></html>

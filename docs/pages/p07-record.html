@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>p07 · 记录详情</title><link rel="stylesheet" href="wire.css"><script src="wire.js"></script></head>
+<body>
+<div class="wrap"><div class="frame" data-scope></div>
+<aside class="notes">
+  <h1>p07 记录详情（右 dock 面板）</h1><div class="sub"><span class="tag p0">P0</span><span class="tag route">网格里 Space / 点行展开 · 宽 min(60vw, 768px)</span></div>
+  <p>照 NocoDB 的 expanded-form + dock 面板：<b>网格不动，右边推出来一块</b>。手机上变成底部抽屉（p16）。这一页同时是 <b>L2 变更历史</b>看得到的地方（技术方案 §5）。</p>
+  <h3>关键交互</h3>
+  <ol>
+    <li><i class="n">1</i> 头部：‹ › 上 / 下一条（Alt+←→）；表名 chip + 主字段值；在线的人（头像）；<b>字段 / 文件 / 讨论</b> 三 tab；保存（Alt+S）在有改动时变蓝。</li>
+    <li><i class="n">2</i> 字段区：一字段一行，左 13px 字段名 + 必填星，右编辑器（和网格里<b>同一个 Cell 组件</b>）。隐藏字段折叠在底部。多行文本 / 附件在这里是展开形态。</li>
+    <li><i class="n">3</i> 右侧栏 280px（可拖 240–600）：<b>修订历史</b>（默认）= 谁在何时把哪个字段从什么改成什么；<b>显示值冻结</b>：选项后来改名，历史里仍显示当时的值。</li>
+    <li><i class="n">4</i> 历史保留 <b>24 个月</b>；级联改动（关联联动）标「级联」；删除的记录存整行快照。</li>
+    <li>Esc 关闭；有未保存改动弹「放弃？」；<code>VERSION_CONFLICT</code>(412) 时提示「别人已改，请刷新」。</li>
+    <li>评论 P1（tab 先占位）；P0 只有字段 + 历史。</li>
+  </ol>
+  <h3>接口</h3><p><code>GET /records/:id</code> · <code>PATCH /records/:id</code>（带 version）· <code>GET /records/:id/revisions?limit=50</code></p>
+
+  <div class="nav"><a href="p06-view-config.html">← p06</a><a href="p08-dashboard.html">p08 仪表盘 →</a></div>
+</aside></div>
+<script>
+(function () {
+  var hist = [['12-08 14:02', '小红', [['预算', '¥3,000', '¥5,000', 1]]], ['12-06 09:15', '阿明', [['状态', '待办', '进行中', 1], ['进度', '0%', '30%', 1]]], ['12-05 21:40', '小红', [['附件', '', '报价单.pdf (1.2 MB)', 1]]], ['12-05 21:38', '小红', '创建了记录']].map(function (h) { return '<div class="ti2 ' + (Array.isArray(h[2]) ? 'ok' : 'run') + '"><div class="row" style="justify-content:space-between"><b>' + h[1] + '</b><span class="mut">' + h[0] + '</span></div>' + (Array.isArray(h[2]) ? h[2].map(function (c) { return '<div style="margin-top:4px">' + c[0] + '：<span style="text-decoration:line-through;color:var(--text-3)">' + (c[1] || '空') + '</span> → <b>' + c[2] + '</b></div>'; }).join('') : '<div class="mut" style="margin-top:2px">' + h[2] + '</div>') + '</div>'; }).join('');
+  var main = W.shell({ rail: 'base', table: 't3' });
+  var F = [['任务', '换厨房水龙头', 1], ['状态', '<span class="chip" style="color:#1456F0;background:#1456F01A"><i></i>进行中</span>', 0], ['负责人', '<span class="avt" style="background:#E37318">明</span> 阿明', 0], ['优先级', '<span class="chip" style="color:#D93026;background:#D930261A"><i></i>高</span>', 0], ['截止日期', '2026-12-14', 0], ['所属项目', '<span class="link">房屋维修</span>', 0], ['进度', '<span class="prog" style="width:160px"><span class="bar"><i style="width:60%"></i></span></span>', 0], ['附件', '<span class="attach"><i></i></span> 报价单.pdf', 0], ['备注', '<span class="mut">多行文本在这里展开 · 水龙头型号_unknown，先拍照给师傅看</span>', 0]].map(f => '<div class="row" style="align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)"><span style="width:110px;flex:none;color:var(--text-2);font-size:12px;padding-top:5px">' + f[0] + (f[2] ? '<b style="color:var(--red);font-weight:400">*</b>' : '') + '</span><span class="grow">' + f[1] + '</span></div>').join('');
+  var dock = '<div class="drawer" style="width:720px" data-scope><div class="dr-h"><span class="mut">‹ ›</span><span class="tchip">任务</span><b>换厨房水龙头</b><div class="spacer"></div><span class="avt" style="background:#7B61FF">红</span><div class="seg"><a data-tab="f" class="on">字段</a><a data-tab="file">文件</a><a data-tab="hist" class="on2">讨论</a></div><a class="btn">保存<i class="n">1</i></a><span class="mut">⋯</span><span style="font-size:18px">×</span></div>'
+    + '<div style="display:flex;flex:1;min-height:0"><div class="dr-b grow" style="padding:6px 20px">' + F + '<div class="hr"></div><a class="mut">▸ 显示 3 个隐藏字段（创建时间 · 修改时间 · 创建人）</a></div>'
+    + '<div style="width:280px;flex:none;border-left:1px solid var(--border);display:flex;flex-direction:column"><div class="tabs" style="padding:0 8px"><a data-tab="hist" class="on" style="height:40px">修订历史<i class="n">3</i></a><a data-tab="cmt">评论 <span class="badge">P1</span></a></div><div class="dr-b" style="padding:12px 16px"><div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="mut">保留 24 个月</span><span class="sel2" style="min-width:90px">全部字段 ⌄</span></div><div class="tl">' + hist + '</div></div></div></div></div>';
+  main.innerHTML = W.viewtabs('grid') + W.toolbar({}) + '<div class="body">' + W.grid({ sel: 0 }) + '</div>' + W.status('第 1 / 12 条 · 面板打开时 ← → 切换记录') + dock;
+})();
+</script>
+</body></html>

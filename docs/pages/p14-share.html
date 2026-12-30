@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>p14 · 分享</title><link rel="stylesheet" href="wire.css"><script src="wire.js"></script></head>
+<body>
+<div class="wrap"><div class="frame" data-scope></div>
+<aside class="notes">
+  <h1>p14 分享（弹窗）</h1><div class="sub"><span class="tag p0">P0</span><span class="tag route">点视图右上「分享」· 600px 弹窗</span></div>
+  <p>三个 tab：<b>协作邀请</b>（加人进 Base）、<b>公开链接</b>（任何人只读、免登录）、<b>嵌入</b>（iframe）。照 NocoDB share-and-collaborate 的结构。</p>
+  <h3>关键交互</h3>
+  <ol>
+    <li><i class="n">1</i> 公开链接：总开关 + 可选密码 + 有效期（永久 / 7 天 / 30 天 / 自定义）+ 「允许复制数据」默认关。关掉开关链接立即失效（<code>VIEW_SHARE_CLOSED</code>）。</li>
+    <li><i class="n">2</i> 公开页顶部固定一条「由 阿明 分享 · 数据截至其权限范围」—— 不然就是越权读取的口子（§2.12 规则 4）。</li>
+    <li><i class="n">3</i> 访客视角：只读网格，工具条只剩「字段显隐 / 筛选 / 搜索 / 下载」，<b>没有编辑、没有分享、没有自动化</b>。</li>
+    <li>表单的公开链接不在这里，在表单编辑态（p03 → 表单 tab）；仪表盘分享在 p08。</li>
+    <li>嵌入：iframe 代码 + 可选域名白名单（P1）。</li>
+  </ol>
+  <h3>接口</h3><p><code>POST /views/:viewId/share</code>（生成 token）· <code>PATCH /shares/:id</code>（密码 / 有效期 / 开关）· <code>GET /api/v1/public/views/:token/records</code>（独立受限 API）</p>
+  <div class="nav"><a href="p13-members.html">← p13</a><a href="p15-base-settings.html">p15 Base 设置 →</a></div>
+</aside></div>
+<script>
+(function () {
+  var main = W.shell({ rail: 'base', table: 't3' });
+  var modal = '<div class="modal" data-scope><div class="dr-h">分享「任务 · 网格」<div class="spacer"></div><span style="font-size:18px">×</span></div><div class="tabs"><a data-tab="collab">协作邀请</a><a data-tab="public" class="on">公开链接</a><a data-tab="embed">嵌入</a></div>'
+    + '<div data-pane="collab" hidden class="dr-b"><div class="row"><div class="inp grow ph">输入邮箱或成员名</div><span class="sel2">可评论 ⌄</span><a class="btn pri">添加</a></div><div class="mut" style="margin:10px 0 6px">已有权限的人（来自 Base 成员）：阿明 · 小红 · 老爸</div></div>'
+    + '<div data-pane="public" class="dr-b">'
+    + '<div class="row" style="justify-content:space-between"><div><b>公开链接</b><div class="mut">任何拿到链接的人可查看此视图，只读，无需登录</div></div><span class="switch on"></span></div>'
+    + '<div class="row" style="margin-top:12px"><div class="inp grow" style="font-family:ui-monospace,monospace">https://mtable.local/s/v_7Kd2xQ</div><a class="btn">复制链接</a><a class="btn">打开</a></div>'
+    + '<div class="row" style="margin-top:12px"><span class="mut" style="width:70px">访问密码</span><div class="inp grow ph">可选</div><span class="mut" style="width:70px">有效期</span><span class="sel2">30 天 ⌄</span></div>'
+    + '<div class="row" style="margin-top:12px"><span class="switch"></span><span>允许复制 / 下载数据</span><div class="spacer"></div><span class="switch on"></span><span>显示「由 阿明 分享」<i class="n">2</i></span></div>'
+    + '<div class="hr"></div><div class="mut" style="margin-bottom:8px">访客看到的是<i class="n">3</i>：</div>'
+    + '<div style="border:1px solid var(--border);border-radius:8px;overflow:hidden"><div style="height:28px;background:var(--primary-weak);color:var(--primary);font-size:12px;display:flex;align-items:center;padding:0 10px">🔒 由 阿明 分享 · 只读 · 数据截至其权限范围</div><div class="tbar" style="height:32px"><a class="tbtn">▦ 字段</a><a class="tbtn">⏳ 筛选</a><a class="tbtn">⌕ 搜索</a><div class="spacer"></div><a class="tbtn">⤓ 下载</a></div><div style="max-height:150px;overflow:hidden">' + W.grid({}) + '</div></div>'
+    + '</div>'
+    + '<div data-pane="embed" hidden class="dr-b"><div class="mut" style="margin-bottom:8px">复制到任何网页：</div><div class="inp" style="display:block;font-family:ui-monospace,monospace;min-height:56px;padding:6px 8px;white-space:pre-wrap">&lt;iframe src="https://mtable.local/s/v_7Kd2xQ/embed" width="100%" height="600"&gt;&lt;/iframe&gt;</div><div class="row" style="margin-top:10px"><span class="mut">允许的域名（P1）</span><div class="inp grow ph">home.example.com</div></div></div>'
+    + '<div class="dr-f"><span class="mut" style="margin-right:auto">改动即时生效</span><a class="btn pri">完成</a></div></div>';
+  main.innerHTML = W.viewtabs('grid') + W.toolbar({}) + '<div class="body">' + W.grid({}) + '</div>' + W.status('') + '<div class="mask">' + modal + '</div>';
+})();
+</script>
+</body></html>

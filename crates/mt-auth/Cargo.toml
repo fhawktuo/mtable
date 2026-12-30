@@ -1,0 +1,18 @@
+[package]
+name = "mt-auth"
+version.workspace = true
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "会话、token、权限判定器（M4 落地；行级谓词从第一天就在接口上占位）"
+
+[dependencies]
+mt-core.workspace = true
+argon2.workspace = true
+rand.workspace = true
+sha2.workspace = true
+uuid.workspace = true
+serde.workspace = true
+tokio = { workspace = true }
+ldap3.workspace = true

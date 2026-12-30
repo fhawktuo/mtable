@@ -1,0 +1,110 @@
+{
+  "$comment": "F3 共享样本：Rust 单测（crates/mt-core/src/text_format.rs）与前端 vitest（web/src/shared/textFormat.test.ts）读同一文件，两侧规则必须让同一组样本同时通过。valid 里的值裁首尾空白（含 U+FEFF）后原样保存；invalid 里的值被拒且错误不回显原值；plain 里的值在普通文本下原样保存（不裁空白、不校验内容）。",
+  "email": {
+    "valid": [
+      "a+b@example.test",
+      "first.last@sub.example.com",
+      "x@y.z",
+      "  padded@example.com  ",
+      "\uFEFFb@example.test\uFEFF",
+      "o'neil@example.com",
+      "user_1!#$%&/=?^`{|}~@example.museum",
+      "tag+folder@my-domain.co.uk"
+    ],
+    "invalid": [
+      "plain-address",
+      "a@b",
+      "@example.com",
+      "a@",
+      "a b@example.com",
+      "a@b.c d@e.f",
+      "a@b.c,d@e.f",
+      "a@b.c;d@e.f",
+      "Name <a@b.c>",
+      ".a@b.c",
+      "a.@b.c",
+      "a..b@c.d",
+      "a@-b.c",
+      "a@b-.c",
+      "a@b.c.",
+      "a@b..c",
+      "中文@example.com",
+      "a@中文.com",
+      "a+b@example.test\nBCC: x@y.z",
+      "\na+b@example.test",
+      "a+b@example.test\t"
+    ]
+  },
+  "url": {
+    "valid": [
+      "https://example.test",
+      "http://example.test/path?a=1&b=2#top",
+      "https://example.test:8443/a/b?q=%E4%B8%AD",
+      "HTTPS://EXAMPLE.TEST/Path",
+      "https://例子.测试/路径",
+      "https://[::1]:8080/x",
+      "https://user:pw@example.test/",
+      "https://localhost:3000/admin",
+      "  https://example.test/padded  ",
+      "\uFEFFhttps://example.test/bom"
+    ],
+    "invalid": [
+      "example.test",
+      "www.example.test/path",
+      "/relative/path",
+      "//example.test/x",
+      "ftp://example.test/f",
+      "javascript:alert(1)",
+      "script:foo",
+      "data:text/html,<script>",
+      "mailto:a@b.c",
+      "https:///path",
+      "http://",
+      "https://",
+      "https://?q",
+      "https://exa mple.test",
+      "https://example.test/a\nb",
+      "\nhttps://example.test",
+      "https://example.test/\t"
+    ]
+  },
+  "phone": {
+    "valid": [
+      "+86 010-12345678",
+      "00123",
+      "123",
+      "400-800-8888",
+      "(010) 1234 5678",
+      "+1 (555) 123-4567",
+      "010.1234.5678",
+      "  +86 000 0000 0000  ",
+      "\uFEFF00123",
+      "010-12345678-123"
+    ],
+    "invalid": [
+      "abc",
+      " ",
+      "+",
+      "+ 86 010",
+      "86+",
+      "++86 010",
+      "010-12345678 转 123",
+      "010/1234",
+      "call me",
+      "12",
+      "123456789012345678901",
+      "电话：010-12345678",
+      "010 1234\n5678",
+      "\t010-12345678"
+    ]
+  },
+  "plain": [
+    "plain-address",
+    "\na+b@example.test",
+    "javascript:alert(1)",
+    "example.test",
+    "00123",
+    "a@b.c, d@e.f",
+    "  keep spaces  "
+  ]
+}

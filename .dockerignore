@@ -1,0 +1,25 @@
+target
+.git
+.gitea
+.ci-image
+**/.npmrc
+**/.env
+**/.env.*
+**/*.env
+**/.local
+**/*.local.md
+**/compose.override.yml
+**/compose.override.yaml
+**/data
+**/*.log
+bench
+docs
+*.md
+*.png
+!web/public/icon-192.png
+!web/public/icon-512.png
+shots
+.sqlx/README.md
+# 前端：镜像里从头构建，本机的依赖和产物不进构建上下文
+web/node_modules
+web/dist

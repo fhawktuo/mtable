@@ -1,0 +1,37 @@
+[package]
+name = "mt-worker"
+version.workspace = true
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "后台任务：历史合并（drain）、Webhook 投递、自动化执行、附件缩略图、索引后台建"
+
+[dependencies]
+mt-core.workspace = true
+mt-flow.workspace = true
+chrono-tz.workspace = true
+mt-db.workspace = true
+mt-storage.workspace = true
+mt-notify.workspace = true
+chrono.workspace = true
+serde_json.workspace = true
+serde.workspace = true
+uuid.workspace = true
+tokio = { workspace = true, features = ["fs", "macros", "process", "rt", "sync", "time"] }
+tempfile = "3"
+reqwest.workspace = true
+tracing.workspace = true
+# 钉钉机器人加签：HMAC-SHA256 → base64
+hmac.workspace = true
+sha2.workspace = true
+base64 = "0.22"
+tokio-rustls.workspace = true
+webpki-roots.workspace = true
+rustls.workspace = true
+
+[dev-dependencies]
+base64 = "0.22"
+mt-db = { workspace = true, features = ["testing"] }
+sqlx.workspace = true
+tokio = { workspace = true, features = ["macros", "rt", "sync", "time", "net", "io-util"] }

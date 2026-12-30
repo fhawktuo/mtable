@@ -1,0 +1,29 @@
+[package]
+name = "mt-flow"
+version.workspace = true
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "工作流共享的数据处理与模型连接"
+
+[dependencies]
+mt-core.workspace = true
+mt-db.workspace = true
+serde_json.workspace = true
+serde.workspace = true
+chrono-tz.workspace = true
+reqwest.workspace = true
+tokio.workspace = true
+uuid.workspace = true
+ring.workspace = true
+base64 = "0.22"
+# 修模型输出的常见格式问题：代码围栏、截断、单引号、末尾逗号
+jsonrepair-rs = "0.2.8"
+# llm_call.task_key = sha256(instructions + 候选路径)
+sha2.workspace = true
+# 模型调用与记录写入的 debug / warn 日志
+tracing.workspace = true
+
+[dev-dependencies]
+axum.workspace = true

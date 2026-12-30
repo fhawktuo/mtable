@@ -1,0 +1,78 @@
+@import "tailwindcss";
+@import "./theme/tokens.css";
+@import "./theme/workspace.css";
+@import "./theme/editorForms.css";
+
+/* 颜色只能来自令牌：清空 Tailwind 默认调色板，再映射 --mt-* 为工具类 */
+@theme {
+  --color-*: initial;
+}
+
+@theme inline {
+  --color-primary: var(--mt-primary);
+  --color-primary-hover: var(--mt-primary-hover);
+  --color-primary-weak: var(--mt-primary-weak);
+  --color-primary-bd: var(--mt-primary-bd);
+  --color-bg: var(--mt-bg);
+  --color-panel: var(--mt-panel);
+  --color-panel-2: var(--mt-panel-2);
+  --color-panel-3: var(--mt-panel-3);
+  --color-border: var(--mt-border);
+  --color-border-2: var(--mt-border-2);
+  --color-line: var(--mt-line);
+  --color-text: var(--mt-text);
+  --color-text-2: var(--mt-text-2);
+  --color-text-3: var(--mt-text-3);
+  --color-text-4: var(--mt-text-4);
+  --color-on-color: var(--mt-on-color);
+  --color-mask: var(--mt-mask);
+  --color-danger: var(--mt-danger);
+  --color-danger-weak: var(--mt-danger-weak);
+  --color-warning: var(--mt-warning);
+  --color-warning-weak: var(--mt-warning-weak);
+  --color-success: var(--mt-success);
+  --color-success-weak: var(--mt-success-weak);
+  --color-purple: var(--mt-purple);
+  --color-purple-weak: var(--mt-purple-weak);
+
+  --font-sans: var(--mt-font-family);
+  --font-mono: var(--mt-font-mono);
+
+  --spacing: var(--mt-space-unit);
+  --radius-sm: var(--mt-radius-sm);
+  --radius-md: var(--mt-radius-md);
+  --radius-lg: var(--mt-radius-lg);
+  --radius-xl: var(--mt-radius-xl);
+
+  --text-xs: var(--mt-text-xs);
+  --text-sm: var(--mt-text-sm);
+  --text-base: var(--mt-text-base);
+  --text-md: var(--mt-text-md);
+  --text-lg: var(--mt-text-lg);
+  --text-xl: var(--mt-text-xl);
+
+  --shadow-card: var(--mt-shadow-card);
+  --shadow-pop: var(--mt-shadow-pop);
+  --shadow-drawer: var(--mt-shadow-drawer);
+  --shadow-modal: var(--mt-shadow-modal);
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--mt-font-family);
+  font-size: var(--mt-text-base);
+  color: var(--mt-text);
+  background: var(--mt-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 网格单元格文本省略（通用） */
+.mt-ellipsis {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

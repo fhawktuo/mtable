@@ -1,0 +1,17 @@
+node_modules/
+.npmrc
+target/
+*.env
+.env.*
+!.env.example
+.local/
+*.local.md
+compose.override.yml
+compose.override.yaml
+*.log
+dist/
+.next/
+.ci-image/
+# 文件存储（导入导出、附件）的默认位置
+data/
+web/tsconfig.tsbuildinfo

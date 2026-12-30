@@ -1,0 +1,56 @@
+[package]
+name = "mt-api"
+version.workspace = true
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "HTTP 接口：axum 路由 + 提取器 + 错误映射 + 托管前端静态文件。不直接连库，只经 mt-db（本 crate 不依赖 sqlx）"
+
+[dependencies]
+arc-swap.workspace = true
+base64 = "0.22"
+mt-auth.workspace = true
+mt-core.workspace = true
+mt-flow.workspace = true
+mt-db.workspace = true
+mt-storage.workspace = true
+mt-notify.workspace = true
+reqwest.workspace = true
+tokio-util.workspace = true
+bytes.workspace = true
+axum.workspace = true
+chrono.workspace = true
+tokio.workspace = true
+tokio-stream.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+# 入站 Webhook：正文的 SHA-256 做去重摘要（合同 API-M12）
+sha2.workspace = true
+chrono-tz.workspace = true
+tower-http.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+# 只为认出「请求体超长」这一种错误（axum 的 to_bytes 会在超限时抛它）
+http-body-util = "0.1"
+# 反序列化出错时给出 JSON 路径（fields[2].options.precision），serde 自己只给行列
+serde_path_to_error = "0.1"
+# 托管前端：按请求调用 ServeDir（oneshot）
+tower = { version = "0.5", features = ["util"] }
+
+[dev-dependencies]
+mt-db = { workspace = true, features = ["testing"] }
+mt-worker.workspace = true
+reqwest.workspace = true
+# 测试里现做一个小 XLSX 当上传文件
+rust_xlsxwriter.workspace = true
+tokio.workspace = true
+# 测试里要看实时任务的告警日志（信号看不懂、LISTEN 重连）
+tracing-subscriber.workspace = true
+sqlx.workspace = true
+
+[build-dependencies]
+regex.workspace = true
+quote = "1"
+syn = { version = "2", features = ["full", "visit"] }
+serde_json.workspace = true

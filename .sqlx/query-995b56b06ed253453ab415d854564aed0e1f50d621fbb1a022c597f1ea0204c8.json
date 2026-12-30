@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO mt_meta.view_def\n           (id, table_id, type, name, position, config, created_by, created_at, updated_at)\n         VALUES ($1, $2, 'grid', '表格', 1024, $3, $4, $5, $5)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Jsonb",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "995b56b06ed253453ab415d854564aed0e1f50d621fbb1a022c597f1ea0204c8"
+}

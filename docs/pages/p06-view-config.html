@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>p06 · 视图配置</title><link rel="stylesheet" href="wire.css"><script src="wire.js"></script></head>
+<body>
+<div class="wrap"><div class="frame" data-scope></div>
+<aside class="notes">
+  <h1>p06 视图配置（工具条下拉）</h1><div class="sub"><span class="tag p0">P0</span><span class="tag route">挂在工具条 36px 上；配置随 viewId 存</span></div>
+  <p>工具条从左到右：<b>字段 → 筛选 → 分组 → 排序 → 行色 → 导出 → 搜索</b>。上面四个 tab 切换看哪个下拉是打开的。所有配置<b>只影响当前视图</b>，别人、别的视图不受影响（§2.2 规则 1）。</p>
+  <h3>关键交互</h3>
+  <ol>
+    <li><i class="n">1</i> <b>字段</b>（320px）：拖动排序 = 列顺序；👁 显隐；非查找字段永远排在派生字段之前；「全部显示」开关；隐藏数显示为角标。日历 / 甘特 / 表单视图里这里是「加粗 / 斜体 / 下划线」。</li>
+    <li><i class="n">2</i> <b>筛选</b>（420px）：递归条件组，最多 5 层；每行 = 字段 + 算子 + 值，算子随字段类型变（30 个白名单算子）。<b>相对日期算子</b>（今天 / 本周 / 过去 N 天 / 未来 N 天）在查询时刻求值。角标显示启用的条件数。改了筛选立刻重取数据（不用点确定），但配置 300ms 防抖后落库。</li>
+    <li><i class="n">3</i> <b>分组</b>：每级 = 字段 + 排序方向；最多 5 层；「隐藏空分组」。分组开启后行拖拽禁用（说明书 §2.3）。</li>
+    <li><i class="n">4</i> <b>排序</b>：多键，空值恒排最后；有排序时禁止手动拖行并提示。</li>
+    <li>下拉点外部关闭；Esc 关闭；配置自动保存，没有「确定」按钮。</li>
+  </ol>
+  <h3>接口</h3><p><code>GET /views/:viewId</code> 返回 <code>{fields[], filter, group[], sort[], rowHeight, colorRules[]}</code>；<code>PATCH /views/:viewId</code> 局部更新，<b>与记录查询共用一个查询编译器</b>（技术方案 D7）。</p>
+
+  <div class="nav"><a href="p05-field.html">← p05</a><a href="p07-record.html">p07 记录详情 →</a></div>
+</aside></div>
+<script>
+(function () {
+  var fldRows = [['Aa', '任务', 1], ['▣', '状态', 1], ['◯', '负责人', 1], ['▣', '优先级', 1], ['▤', '截止日期', 1], ['⇄', '所属项目', 1], ['◔', '进度', 0], ['▹', '附件', 1], ['▭', '操作', 0], ['◷', '创建时间', 0]].map(function (f) { return '<div class="li"><span class="grip">⋮⋮</span><span class="badge">' + f[0] + '</span>' + f[1] + (f[1] === '进度' ? '<span class="badge warn" style="margin-left:4px">非查找字段 · 排最后</span>' : '') + '<span class="eye">' + (f[2] ? '👁' : '◐') + '</span></div>'; }).join('');
+  function cond(rows, pad) { return '<div class="cond"' + (pad ? ' style="margin-left:0"' : '') + '"><div class="row"><span class="mut">匹配以下</span><span class="sel2">全部条件 (AND) ⌄</span></div>' + rows + '</div>'; }
+  function crow(f, op, v, hl) { return '<div class="row"><span class="sel2 grow" style="justify-content:space-between">' + f + ' ⌄</span><span class="sel2 grow" style="justify-content:space-between">' + op + ' ⌄</span><div class="inp grow' + (hl ? '' : ' ph') + '">' + v + '</div><span class="mut">×</span></div>'; }
+  var main = W.shell({ rail: 'base', table: 't3' });
+  var tabs = '<div class="tbar" style="background:var(--panel-2)"><span class="mut" style="padding:0 8px">打开哪个下拉：</span><span class="seg"><a data-tab="fields" class="on">字段 ▾</a><a data-tab="filter">筛选 ▾</a><a data-tab="group">分组 ▾</a><a data-tab="sort">排序 ▾</a></span><span class="mut" style="margin-left:12px">这行只是线框的开关，产品里点工具条按钮</span></div>';
+  var dds = {
+    fields: '<div class="dd" style="left:10px;top:78px;width:320px"><h4>字段 <span class="mut">显示 7 / 隐藏 3</span></h4><div class="inp w ph" style="margin-bottom:8px">⌕ 搜索字段</div><div class="row" style="justify-content:space-between;margin-bottom:6px"><span>全部显示</span><span class="switch"></span></div><div class="fieldlist" style="margin-top:4px">' + fldRows + '</div><a class="li" style="color:var(--text-3)">▸ 系统字段（4）</a><div class="hr"></div><div class="row"><a class="btn txt">隐藏全部</a><a class="btn txt">显示全部</a></div></div>',
+    filter: '<div class="dd" style="left:90px;top:78px;width:440px"><h4>筛选 <span class="badge blue">2 个条件 · 1 个嵌套组</span></h4>' + cond(crow('状态', '等于', '进行中') + crow('优先级', '等于', '高') + cond(crow('截止日期', '在过去', '7 天', 1) + crow('负责人', '是', '我'), 1) + '<div class="row" style="margin-top:4px"><a class="btn txt">＋ 添加条件</a><a class="btn txt">＋ 添加条件组</a></div>', 1) + '<div class="hr"></div><div class="row" style="justify-content:space-between"><a class="btn txt danger">清除全部</a><span class="mut">改动即时生效 · 自动保存</span></div></div>',
+    group: '<div class="dd" style="left:170px;top:78px;width:360px"><h4>分组</h4><div class="li on"><span class="badge">▣</span>状态 <span class="mut">· 顺序同选项</span><span class="more">⇅</span></div><div class="li" style="padding-left:28px"><span class="badge">◯</span>负责人 <span class="mut">· 升序</span><span class="more">⇅ ×</span></div><a class="btn txt" style="margin-top:4px">＋ 添加子分组 <span class="mut">(最多 5 层)</span></a><div class="hr"></div><div class="row" style="justify-content:space-between"><span>隐藏空分组</span><span class="switch on"></span></div><div class="mut" style="margin-top:6px">分组后不能手动拖动行</div></div>',
+    sort: '<div class="dd" style="left:250px;top:78px;width:360px"><h4>排序</h4><div class="li"><span class="badge">▤</span>截止日期 <span class="more">↑ 升序 · 空值排最后</span></div><div class="li"><span class="badge">▣</span>优先级 <span class="more">↓ 选项顺序</span><span class="mut">×</span></div><a class="btn txt" style="margin-top:4px">＋ 添加排序</a></div>'
+  };
+  function pane(k) { return '<div data-pane="' + k + '"' + (k === 'fields' ? '' : ' hidden') + '>' + W.toolbar({ filter: true }) + '<div class="body">' + W.grid({ group: k === 'group' }) + '</div>' + W.status('12 条记录 · 筛选 2 · 分组 1 · 排序 2') + '</div>'; }
+  main.innerHTML = tabs + W.viewtabs('grid') + pane('fields') + pane('filter') + pane('group') + pane('sort') + dds.fields + dds.filter + dds.group + dds.sort;
+  Array.prototype.forEach.call(main.querySelectorAll('.dd'), function (d, i) { d.hidden = i !== 0; });
+  // 下拉随 tab 显隐
+  main.addEventListener('click', function (e) { var t = e.target.closest('[data-tab]'); if (!t) return; var k = t.getAttribute('data-tab'); ['fields', 'filter', 'group', 'sort'].forEach(function (x) { main.querySelectorAll('.dd')[{ fields: 0, filter: 1, group: 2, sort: 3 }[x]].hidden = x !== k; }); });
+})();
+</script>
+</body></html>

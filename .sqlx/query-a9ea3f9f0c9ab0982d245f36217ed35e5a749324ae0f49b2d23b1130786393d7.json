@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE mt_meta.field\n             SET name = $2, options = $3, is_required = $4, is_unique = $5, default_value = $6, description = $7,\n                 updated_at = $8\n             WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Jsonb",
+        "Bool",
+        "Bool",
+        "Jsonb",
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a9ea3f9f0c9ab0982d245f36217ed35e5a749324ae0f49b2d23b1130786393d7"
+}

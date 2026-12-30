@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE mt_data.record\n         SET deleted_at = $2, version = version + 1, updated_by = $3, updated_at = $2\n         WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b3c1a3e3eae4e9ddc87a439c0fed320823054db44709b38b6f5e06b2c5408abe"
+}

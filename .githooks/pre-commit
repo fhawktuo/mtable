@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# pre-commit 快速门槛（慢的 clippy / 集成测试留给 CI，那里有真库）：
+#   1. cargo fmt --check   —— 提交前检查 Rust 格式
+#   2. pnpm -C web typecheck —— tsc 拦 web 类型错误
+# 跳过本钩子：git commit --no-verify
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+export PATH="$HOME/.cargo/bin:$PATH"
+if [ -d crates ] && command -v cargo >/dev/null 2>&1; then
+  cargo fmt --check || {
+    echo '✗ cargo fmt --check 未通过：先跑 cargo fmt，再 git add 后重新提交' >&2
+    exit 1
+  }
+fi
+
+if [ -f web/package.json ] && [ -d web/node_modules ] && command -v pnpm >/dev/null 2>&1; then
+  pnpm -C web typecheck || {
+    echo '✗ web typecheck 未通过：修完类型错误再提交' >&2
+    exit 1
+  }
+fi
+echo "pre-commit: OK"

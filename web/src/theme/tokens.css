@@ -1,0 +1,95 @@
+/* mtable 设计令牌（唯一来源）。组件只允许引用这里的 --mt-* 变量。
+   antd 的 ConfigProvider 主题在 antdTheme.ts 里维护一份同值常量（TS 读不了 CSS 变量）。 */
+:root {
+  /* 字体 */
+  --mt-font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+  --mt-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* 品牌色 */
+  --mt-primary: #1456F0;
+  --mt-primary-hover: #0F45C8;
+  --mt-primary-weak: #EEF4FF;
+  --mt-primary-bd: #9DB8F5;
+
+  /* 中性色 */
+  --mt-bg: #F5F6F7;
+  --mt-panel: #FFFFFF;
+  --mt-panel-2: #FAFBFC;
+  --mt-panel-3: #F0F1F3;
+  --mt-border: #E6E8EB;
+  --mt-border-2: #D0D3D9;
+  --mt-line: #EEF0F2;
+  --mt-text: #1F2329;
+  --mt-text-2: #646A73;
+  --mt-text-3: #69717C;
+  --mt-text-4: #BBBFC4;
+  --mt-on-color: #FFFFFF;
+  --mt-mask: rgba(15, 20, 30, 0.35);
+
+  /* 语义色 */
+  --mt-danger: #D93026;
+  --mt-danger-weak: #FCE8E6;
+  --mt-warning: #B26A00;
+  --mt-warning-weak: #FEF7E0;
+  --mt-success: #18A058;
+  --mt-success-weak: #E6F4EA;
+  --mt-purple: #7B61FF;
+  --mt-purple-weak: #F0EBFF;
+
+  /* 布局尺寸 */
+  --mt-rail-w: 54px;
+  --mt-side-w: 240px;
+  --mt-tabs-h: 42px;
+  --mt-toolbar-h: 40px;
+  --mt-thead-h: 32px;
+  --mt-row-h: 36px;
+  --mt-status-h: 34px;
+  --mt-rownum-w: 56px;
+  --mt-col-w-default: 180px;
+  --mt-col-w-min: 60px;
+  --mt-drawer-w: 416px;
+  --mt-topbar-h: 48px;
+
+  /* 圆角 */
+  --mt-radius-sm: 4px;
+  --mt-radius-md: 6px;
+  --mt-radius-lg: 8px;
+  --mt-radius-xl: 12px;
+  --mt-radius-round: 999px;
+
+  /* 间距基（Tailwind 的 spacing 以此为单位） */
+  --mt-space-unit: 4px;
+
+  /* 字号 */
+  --mt-text-xs: 12px;
+  --mt-text-sm: 13px;
+  --mt-text-base: 14px;
+  --mt-text-md: 15px;
+  --mt-text-lg: 16px;
+  --mt-text-xl: 20px;
+
+  /* 阴影 */
+  --mt-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --mt-shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.14);
+  --mt-shadow-drawer: -8px 0 24px rgba(0, 0, 0, 0.08);
+  --mt-shadow-modal: 0 20px 50px rgba(0, 0, 0, 0.25);
+
+  /* 图表默认系列色，显式选择的选项颜色仍使用下方调色板。 */
+  --mt-chart-1: #1456F0; --mt-chart-2: #C05A12; --mt-chart-3: #087F8C;
+  --mt-chart-4: #7353C6; --mt-chart-5: #18794E; --mt-chart-6: #B83280;
+  --mt-chart-7: #805536; --mt-chart-8: #8A6700; --mt-chart-9: #526079;
+  --mt-chart-10: #C33C32; --mt-chart-11: #334E9B;
+
+  /* 调色板：11 个基础色 + 浅色变体，共 22 个键（合同 §1.5） */
+  --mt-pal-gray: #8F959E; --mt-pal-gray-light: #F0F1F3;
+  --mt-pal-brown: #8B5E3C; --mt-pal-brown-light: #F5ECE4;
+  --mt-pal-orange: #E37318; --mt-pal-orange-light: #FDF0E6;
+  --mt-pal-yellow: #B88A00; --mt-pal-yellow-light: #FFF4CC;
+  --mt-pal-green: #18A058; --mt-pal-green-light: #E6F4EA;
+  --mt-pal-cyan: #0FA8B0; --mt-pal-cyan-light: #E0F5F6;
+  --mt-pal-blue: #1456F0; --mt-pal-blue-light: #EEF4FF;
+  --mt-pal-purple: #7B61FF; --mt-pal-purple-light: #F0EBFF;
+  --mt-pal-pink: #D6338C; --mt-pal-pink-light: #FCE4F1;
+  --mt-pal-red: #D93026; --mt-pal-red-light: #FCE8E6;
+  --mt-pal-teal: #0F9B8E; --mt-pal-teal-light: #E0F5F2;
+}

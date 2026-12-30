@@ -1,0 +1,41 @@
+[package]
+name = "mt-db"
+version.workspace = true
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "PostgreSQL 访问：三个连接池、迁移、记录读写、历史捕获。全 workspace 唯一允许声明 sqlx 的 crate"
+
+[features]
+# 仅供上层 crate 的测试用：构造一个永远连不上的 Pools，用来测失败路径。
+testing = []
+
+[dependencies]
+futures.workspace = true
+sha2.workspace = true
+hmac.workspace = true
+regex.workspace = true
+# 测试辅助（feature = "testing"）给测试账号哈希密码
+mt-auth.workspace = true
+mt-core.workspace = true
+mt-storage.workspace = true
+bytes.workspace = true
+base64 = "0.22"
+chrono-tz.workspace = true
+chrono.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tempfile = "3"
+chrono-tz.workspace = true
+serde.workspace = true
+# tests/common 并发槽限流(整库锁表有限,测试全并行会挤爆 PG 报 53200)
+tokio = { workspace = true, features = ["sync"] }
+# 真发一遍 Webhook 的端到端测试要调 worker 的投递函数（dev 依赖成环 cargo 允许）
+mt-worker.workspace = true

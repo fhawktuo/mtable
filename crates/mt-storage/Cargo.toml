@@ -1,0 +1,40 @@
+[package]
+name = "mt-storage"
+version.workspace = true
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "文件放哪：Storage trait（put / get / open / create / delete / list）+ 本地目录与 S3 实现。二进制永远不进数据库"
+
+[dependencies]
+object_store.workspace = true
+reqwest-0-13 = { workspace = true, optional = true }
+rustls.workspace = true
+mt-core.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+sha2.workspace = true
+uuid.workspace = true
+tokio = { workspace = true, features = ["fs", "io-util"] }
+bytes.workspace = true
+arc-swap.workspace = true
+async-trait.workspace = true
+tokio-util.workspace = true
+tokio-stream.workspace = true
+
+[dev-dependencies]
+chrono.workspace = true
+futures.workspace = true
+ring.workspace = true
+
+[features]
+default = ["s3"]
+# S3 后端：object_store 的 AWS 协议 + 它自带的 reqwest 传输；TLS 不绑定 provider，由我们用 ring 装（见 S3Storage::new）
+s3 = [
+    "object_store/aws-base",
+    "object_store/reqwest",
+    "object_store/ring",
+    "dep:reqwest-0-13",
+    "reqwest-0-13/rustls-no-provider",
+]

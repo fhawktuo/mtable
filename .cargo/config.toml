@@ -1,0 +1,13 @@
+# 限制并行编译的资源占用，可用 cargo build -j 或 CARGO_BUILD_JOBS 覆盖。
+[build]
+jobs = 4
+
+# sqlx 编译期校验（技术方案 D5）：连着开发库编译时，把每条 query! 的校验结果自动写进 .sqlx/
+# （所以要先 mkdir .sqlx，且必须在仓库根目录运行 cargo）。镜像构建没有数据库，
+# 用 SQLX_OFFLINE=true 读这份缓存（见 Dockerfile 与 .sqlx/README.md）。
+[env]
+SQLX_OFFLINE_DIR = ".sqlx"
+# 测试默认连 compose 里的测试库（docker compose up -d db 后建 mtable_test，见 CONTRIBUTING.md）。
+# 没设环境变量时用它；已经设了就以环境变量为准（force = false）。
+# 这样连库的测试不会因为「忘了导出变量」被静默跳过、看起来全绿。
+TEST_DATABASE_URL = "postgres://mtable:mtable@127.0.0.1:55432/mtable_test"

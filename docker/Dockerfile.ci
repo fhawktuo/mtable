@@ -1,0 +1,38 @@
+# CI 发布镜像的运行层。
+#
+# 二进制和前端产物都在 job 里构建完再 COPY 进来，镜像内不编译：
+#   - 与 backend / e2e 用的是同一套工具链、同一份源码；构建上下文只有二进制 + dist，几秒完成；
+#   - dind 里没有 cargo / pnpm 缓存，在 docker build 里重跑 npm / cargo 既慢又吃网络。
+# 本地从源码完整构建请用仓库根目录的 Dockerfile（多阶段，容器内编译）。
+#
+# BASE 可替换基础镜像。预编译任务原有的 apt 镜像可用 --build-arg APT_MIRROR= 关闭。
+# 运行镜像中的 glibc 版本须满足预编译二进制的要求。
+# 运行层与根目录 Dockerfile 的最后一阶段保持一致（非 root、目录、ENV、HEALTHCHECK），改一处记得改另一处。
+ARG BASE=debian:bookworm-slim
+FROM ${BASE}
+
+# 兼容既有 CI 的下载路径。只接受主机名或主机名加端口，留空沿用基础镜像的源。
+ARG APT_MIRROR=mirrors.tuna.tsinghua.edu.cn
+ARG MT_WITH_CHROMIUM=1
+RUN case "$APT_MIRROR" in \
+        '') ;; \
+        *[!a-zA-Z0-9.:-]*) echo 'Invalid APT_MIRROR' >&2; exit 1 ;; \
+        *) sed -i "s|deb\.debian\.org|$APT_MIRROR|g; s|security\.debian\.org|$APT_MIRROR|g" /etc/apt/sources.list.d/debian.sources ;; \
+    esac \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates $(if [ "$MT_WITH_CHROMIUM" = 1 ]; then echo chromium chromium-sandbox fonts-noto-cjk; fi) \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --system --uid 10001 --home /app mtable \
+    && mkdir -p /data/storage /app \
+    && chown -R mtable:mtable /data /app
+
+COPY mtable /usr/local/bin/mtable
+USER mtable
+# 工作目录固定成 /app：MT_STORAGE_DIR 默认值 data/storage 是相对路径，没有 WORKDIR 时 cwd 是 /，
+# 非 root 写不进去 → 所有上传 / 导入 / 导出回 STORAGE_UNAVAILABLE（2026-12-13 线上踩过）。
+WORKDIR /app
+COPY web /usr/local/mtable/web
+ENV MT_BIND=0.0.0.0:8080 RUST_LOG=info,sqlx=warn MT_WEB_DIR=/usr/local/mtable/web MT_STORAGE_DIR=/data/storage
+EXPOSE 8080
+HEALTHCHECK --interval=15s --timeout=3s --start-period=10s --retries=3 CMD ["/usr/local/bin/mtable", "healthcheck"]
+ENTRYPOINT ["/usr/local/bin/mtable"]

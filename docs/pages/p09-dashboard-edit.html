@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>p09 · 仪表盘编辑</title><link rel="stylesheet" href="wire.css"><script src="wire.js"></script></head>
+<body>
+<div class="wrap"><div class="frame" data-scope></div>
+<aside class="notes">
+  <h1>p09 仪表盘编辑</h1><div class="sub"><span class="tag p0">P0</span><span class="tag route">/:baseId/dash/:id/edit</span></div>
+  <p>三栏：左<b>组件库</b>、中<b>画布</b>、右<b>选中组件的数据源配置</b>。布局用 12 栅格 + 拖拽（技术方案 D12 选 grid-layout-plus 同款思路）。</p>
+  <h3>关键交互</h3>
+  <ol>
+    <li><i class="n">1</i> 组件库八项，拖到画布 / 点一下追加到末尾。新组件默认 span 4 × 2 行，数据源默认当前表。</li>
+    <li><i class="n">2</i> 画布：拖角改大小（吸附栅格，最小 span 2 × 1）、拖标题移动；拖动时显示占位虚线。顶部撤销 / 重做。</li>
+    <li><i class="n">3</i> 配置：数据源表 → 筛选（复用 p06 的筛选组件）→ 分组字段（横轴）→ 聚合 → 数值字段 → 时间粒度（折线才有）→ 排序 / 前 N 条（表格才有）。<b>改一项预览立刻刷新</b>（防抖 300ms，只查这一个组件）。</li>
+    <li><i class="n">4</i> 「另存为新视图」：把当前筛选存成一个网格视图并链接到下钻 —— 让下钻看到的列可控。</li>
+    <li>保存 = 整体布局一个 JSON（<code>layout[].{i,x,y,w,h}</code>），服务端校验组件数据源引用的表属于本 Base。</li>
+  </ol>
+  <h3>接口</h3><p><code>PUT /dashboards/:id/layout</code> · <code>POST /dashboards/:id/widgets</code> · <code>PATCH /widgets/:id</code> · <code>GET /widgets/:id/preview</code></p>
+  <div class="nav"><a href="p08-dashboard.html">← p08</a><a href="p10-automation.html">p10 自动化 →</a></div>
+</aside></div>
+<script>
+(function () {
+  function metric(t, v, d, down) { return W.wg(3, 1, t, '<div class="metric">' + v + '<span class="delta' + (down ? ' down' : '') + '">' + d + '</span></div>'); }
+  var bars = W.wg(6, 2, '按类别看月度支出<span class="mut" style="font-weight:400"> · 收支流水 · 筛选 本月 且 类型=支出</span>', '<div class="cbody">' + W.bars(['房贷', '餐饮', '交通', '教育', '医疗', '水电'], [5200, 3400, 1200, 1600, 800, 1140]) + '<div style="position:absolute;left:14px;top:6px;background:#1F2329;color:#fff;border-radius:6px;padding:6px 10px;font-size:12px;box-shadow:0 6px 16px rgba(0,0,0,.25)">房贷 ¥5,200 · <u>点击查看这 6 条记录</u><i class="n">6</i></div></div>');
+  var donut = W.wg(3, 2, '支出构成', '<div class="cbody" style="display:flex;align-items:center;gap:6px"><div style="width:96px;height:96px;flex:none">' + W.donut([['房贷', 42, '#1456F0'], ['餐饮', 28, '#18A058'], ['教育', 13, '#E37318'], ['其他', 17, '#8F959E']]) + '</div><div class="legend" style="flex-direction:column;gap:5px;flex-wrap:nowrap"><span><i style="background:#1456F0"></i>房贷 42%</span><span><i style="background:#18A058"></i>餐饮 28%</span><span><i style="background:#E37318"></i>教育 13%</span><span><i style="background:#8F959E"></i>其他 17%</span></div></div>');
+  var hbar = W.wg(3, 2, '按成员看任务数<span class="mut" style="font-weight:400"> · 任务</span>', '<div class="cbody" style="padding-top:10px">' + W.hbars([['小红', 7], ['阿明', 5]]) + '<div class="mut" style="margin-top:10px">按负责人分组 · count</div></div>');
+  var line = W.wg(8, 2, '近 12 个月结余趋势<span class="mut" style="font-weight:400"> · 收支流水 · 时间粒度 月</span>', '<div class="cbody">' + W.line([9.2, 6.1, 11.4, 4.8, 8.3, 2.9, 12.6, 9.8, 14.1, 11.2, 16.3, 15.7], ['1月', '3月', '5月', '7月', '9月', '11月']) + '</div>');
+  var rtable = '<table class="ltable" style="table-layout:fixed"><tr><th>摘要</th><th>类别</th><th style="text-align:right">金额</th><th>日期</th></tr>' + [['房贷', '房贷', '5,200', '12-08'], ['超市采购', '餐饮', '686', '12-07'], ['孩子学费', '教育', '1,600', '12-05'], ['地铁充值', '交通', '200', '12-04'], ['电费', '水电', '340', '12-01']].map(r => '<tr><td>' + r[0] + '</td><td class="mut">' + r[1] + '</td><td style="text-align:right">' + r[2] + '</td><td class="mut">' + r[3] + '</td></tr>').join('') + '</table>';
+  var tbl = W.wg(4, 2, '最近 5 笔支出<span class="mut" style="font-weight:400"> · 收支流水 · 按日期倒序</span>', '<div class="cbody" style="overflow:hidden">' + rtable + '</div>');
+  var pv = [['房贷', '5,100', '5,300', '5,200'], ['餐饮', '3,100', '3,600', '3,400'], ['教育', '1,600', '1,600', '1,600'], ['医疗', '0', '450', '800']];
+  var pivot = '<table class="ltable" style="table-layout:fixed"><tr><th>类别 ＼ 月份</th><th style="text-align:right">10 月</th><th style="text-align:right">11 月</th><th style="text-align:right">12 月</th><th style="text-align:right">合计</th></tr>' + pv.map(r => '<tr><td>' + r[0] + '</td>' + r.slice(1).map(v => '<td style="text-align:right">' + v + '</td>').join('') + '<td style="text-align:right"><b>' + (Number(r[1].replace(',', '')) + Number(r[2].replace(',', '')) + Number(r[3].replace(',', ''))).toLocaleString() + '</b></td></tr>').join('') + '</table>';
+  var pt = W.wg(6, 2, '类别 × 月份 支出（透视表）<span class="mut" style="font-weight:400"> · 行维度 类别 · 列维度 月份 · 指标 sum(金额)</span>', '<div class="cbody" style="overflow:hidden">' + pivot + '</div>');
+  var txt = W.wg(6, 1, '说明', '<div class="mut" style="margin-top:4px">每月 1 号月结后更新；房贷固定 5,200，不进预算。低 friction 记账比分类精确更重要。</div>');
+  var CANVAS = metric('本月支出', '¥12,340', '▲ 8.2% vs 上月', 1) + metric('本月收入', '¥28,000', '▲ 3.1%', 0) + metric('本月结余', '¥15,660', '▼ 4.0%', 1) + metric('未完成任务', '7', '/ 12 条', 0) + bars + donut + hbar + line + tbl + pt + txt;
+
+  var main = W.shell({ rail: 'base', dash: 'd1' });
+  var pal = [['▦', '指标卡'], ['▮', '柱状图'], ['▯', '条形图'], ['∿', '折线 / 面积'], ['◔', '饼 / 环图'], ['≣', '表格'], ['⊞', '透视表'], ['T', '文本 / 标题']];
+  var conf = function (lb, inner) { return '<label class="fld"><span class="lb">' + lb + '</span>' + inner + '</label>'; };
+  var sel = function (v) { return '<div class="sel2 w" style="width:100%">' + v + ' <span class="mut">⌄</span></div>'; };
+  var panel = '<div class="wconf"><div class="dr-h">柱状图 · 配置<span class="badge blue" style="margin-left:auto">选中</span></div><div class="dr-b">'
+    + conf('标题<i class="n">3</i>', '<div class="inp w">按类别看月度支出</div>')
+    + conf('数据源表', sel('收支流水'))
+    + conf('筛选', '<div class="cond" style="margin:0"><div class="row"><span class="sel2 grow" style="justify-content:space-between">日期 ⌄</span><span class="sel2 grow" style="justify-content:space-between">在本月 ⌄</span><span class="mut">×</span></div><div class="row"><span class="sel2 grow" style="justify-content:space-between">类型 ⌄</span><span class="sel2 grow" style="justify-content:space-between">等于 ⌄</span><div class="inp grow">支出</div><span class="mut">×</span></div><a class="btn txt">＋ 添加条件</a></div>')
+    + conf('分组字段（横轴）', sel('类别'))
+    + conf('聚合', sel('求和 sum'))
+    + conf('数值字段', sel('金额'))
+    + conf('排序', '<div class="seg"><a class="on">按值倒序</a><a>按选项</a></div>')
+    + conf('堆叠（可选）', sel('不堆叠'))
+    + '<div class="hr"></div><a class="btn" style="width:100%;justify-content:center">另存为新视图<i class="n">4</i></a><div class="hr"></div><a class="btn txt danger" style="width:100%;justify-content:center">删除组件</a>'
+    + '</div><div class="dr-f"><a class="btn">取消</a><a class="btn pri">保存仪表盘</a></div></div>';
+  var canvas = CANVAS.replace(/class="wg /g, 'class="wg edit ');
+  main.innerHTML = '<div class="topbar"><a class="mut">←</a><span class="title">家庭看板</span><span class="badge warn">编辑中</span><a class="mut" style="margin-left:6px">↶ 撤销</a><a class="mut">↷ 重做</a><div class="spacer"></div><a class="btn">预览</a><a class="btn pri">保存</a></div>'
+    + '<div style="display:flex;flex:1;min-height:0"><div class="pal"><div class="mut" style="padding:0 8px 8px">添加组件<i class="n">1</i></div>' + pal.map(function (p) { return '<a class="pt"><span class="badge">' + p[0] + '</span>' + p[1] + '</a>'; }).join('') + '</div>'
+    + '<div class="body"><div class="dash-canvas" style="grid-auto-rows:110px">' + canvas + '<div style="grid-column:span 4;grid-row:span 2;border:1.5px dashed var(--border-2);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--text-3)">拖到这里 · 4 × 2</div></div></div>' + panel + '</div>';
+})();
+</script>
+</body></html>

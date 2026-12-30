@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>p15 · Base 设置</title><link rel="stylesheet" href="wire.css"><script src="wire.js"></script></head>
+<body>
+<div class="wrap"><div class="frame" data-scope></div>
+<aside class="notes">
+  <h1>p15 Base 设置 · 导入导出 / 回收站</h1><div class="sub"><span class="tag p0">P0</span><span class="tag route">/:baseId/settings/io · /settings/trash</span></div>
+  <p>同一张设置壳（p13），左边菜单里「导入导出」和「回收站」<b>可以点着切换</b>。</p>
+  <h3>导入 · 关键交互</h3>
+  <ol>
+    <li><i class="n">1</i> 四步向导：<b>上传</b>（CSV / XLSX，拖文件）→ <b>列映射</b>（每列 → 字段名 + 类型 + 跳过；第一行是否表头）→ <b>预览</b>（前 50 行）→ <b>导入</b>。可追加到已有表或新建表。</li>
+    <li><i class="n">2</i> 列映射里类型猜错能改；主字段可换；关联列 = 目标表主字段匹配。</li>
+    <li><i class="n">3</i> 大文件导入是<b>异步任务</b>（export_job 表）：关页面不中断，完成后通知；失败给「第 N 行：原因」的 CSV 下载。</li>
+  </ol>
+  <h3>导出</h3>
+  <ul><li>P0 只做<b>当前视图</b>的 CSV / XLSX（受筛选、字段显隐、权限掩码约束），上限 100 万行；10 万行内同步，之上异步。</li><li>整 Base 导出 JSON（结构 + 数据）是 P1；备份 P1。</li></ul>
+  <h3>回收站</h3>
+  <ul><li>表 / 视图 / 字段删除先进回收站，<b>30 天</b>后自动清除；恢复后 id 不变、自动化引用自动接回。</li><li>记录级的删除不进回收站，走变更历史（L2）。</li></ul>
+  <h3>接口</h3><p><code>POST /imports</code>（multipart）· <code>GET /imports/:id</code> · <code>POST /views/:viewId/export?fmt=csv|xlsx</code> · <code>GET /trash</code> · <code>POST /trash/:id/restore</code></p>
+  <div class="nav"><a href="p14-share.html">← p14</a><a href="p16-mobile.html">p16 移动端 →</a></div>
+</aside></div>
+<script>
+(function () {
+  var main = W.settings({ on: 'io' });
+  var steps = '<div class="row" style="gap:0;margin-bottom:16px">' + [['1', '上传文件', 1], ['2', '列映射', 2], ['3', '预览', 0], ['4', '导入', 0]].map(function (s, i) { return '<div class="row" style="gap:8px;flex:1"><span class="avt" style="border-radius:50%;background:' + (s[2] === 2 ? 'var(--primary)' : s[2] === 1 ? 'var(--green)' : 'var(--bg)') + ';color:' + (s[2] ? '#fff' : 'var(--text-3)') + '">' + (s[2] === 1 ? '✓' : s[0]) + '</span><b style="font-weight:' + (s[2] === 2 ? 600 : 400) + '">' + s[1] + '</b>' + (i < 3 ? '<span class="grow" style="height:1px;background:var(--border);margin:0 10px"></span>' : '<span class="grow"></span>') + '</div>'; }).join('') + '</div>';
+  var map = [['A', '日期', '日期', 0], ['B', '摘要', '单行文本 · 主字段', 0], ['C', '金额', '金额 ¥', 0], ['D', '类别', '单选', 0], ['E', '备注', '跳过此列', 1]].map(function (r) { return '<tr><td class="mut">列 ' + r[0] + '</td><td>' + r[1] + '</td><td><span class="sel2">' + r[2] + ' ⌄</span></td><td>' + (r[3] ? '<span class="badge">已跳过</span>' : '<span class="badge ok">类型已识别</span>') + '</td></tr>'; }).join('');
+  var io = '<div data-pane="io"><div class="row" style="justify-content:space-between"><h3 style="margin:0">导入 CSV / XLSX<i class="n">1</i></h3><span class="mut">目标：<b>追加到「收支流水」</b> ⌄</span></div><div style="margin-top:14px">' + steps + '</div>'
+    + '<div class="row" style="justify-content:space-between;margin-bottom:8px"><b>列映射<i class="n">2</i></b><span class="switch on"></span><span class="mut" style="margin-left:-10px">第一行是表头</span></div>'
+    + '<table class="ltable" style="table-layout:fixed"><tr><th></th><th>源列</th><th>字段 / 类型</th><th></th></tr>' + map + '</table>'
+    + '<div class="hr"></div><div class="mut" style="margin-bottom:6px">预览前 3 行</div><div style="max-height:140px;overflow:hidden">' + W.grid({}) + '</div>'
+    + '<div class="row" style="justify-content:flex-end;margin-top:12px"><a class="btn">上一步</a><a class="btn pri">开始导入（2,418 行 · 约 10 秒）<i class="n">3</i></a></div>'
+    + '<div class="hr" style="margin:20px 0"></div><h3 style="margin:0 0 10px">导出</h3><div class="row" style="align-items:stretch"><div class="card grow" style="padding:12px"><b>当前视图 → CSV</b><div class="mut" style="margin:4px 0 8px">同步 · 10 万行内 · 带筛选与字段显隐</div><a class="btn">导出 CSV</a></div><div class="card grow" style="padding:12px"><b>当前视图 → XLSX</b><div class="mut" style="margin:4px 0 8px">异步 · 上限 100 万行 · 完成后通知</div><a class="btn">导出 XLSX</a></div><div class="card grow" style="padding:12px;background:var(--panel-2);color:var(--text-3)"><b>整个 Base → JSON</b><div class="mut" style="margin:4px 0 8px">结构 + 数据 · 快照</div><a class="btn dis">P1</a></div></div>'
+    + '<h3 style="margin:20px 0 6px">最近任务</h3><table class="ltable"><tr><th>任务</th><th>类型</th><th>状态</th><th>时间</th><th></th></tr><tr><td>收支流水_2026-11.xlsx</td><td class="mut">导出</td><td><span class="badge ok">完成</span></td><td class="mut">12-01</td><td><a class="btn txt">下载</a></td></tr><tr><td>11 月账单.csv</td><td class="mut">导入</td><td><span class="badge ok">完成 · 312 行</span></td><td class="mut">11-30</td><td></td></tr></table></div>';
+  var trash = [['旧预算表', '表 · 1,204 条记录', '小红', '12-05', '01-04'], ['任务 · 列表视图', '视图', '阿明', '12-03', '01-02'], ['截止时间（旧）', '字段', '阿明', '11-28', '12-28']].map(function (r) { return '<tr><td><b>' + r[0] + '</b><div class="mut">' + r[1] + '</div></td><td class="mut">' + r[2] + '</td><td class="mut">' + r[3] + '</td><td class="mut">' + r[4] + '</td><td><a class="btn">恢复</a> <a class="btn txt danger">彻底删除</a></td></tr>'; }).join('');
+  var tr = '<div data-pane="trash" hidden><h3 style="margin:0">回收站 <span class="mut">30 天后自动清除</span></h3><table class="ltable" style="margin-top:10px"><tr><th>项目</th><th>删除人</th><th>删除时间</th><th>保留至</th><th></th></tr>' + trash + '</table><div class="mut" style="margin-top:12px">记录的删除不走这里，走变更历史（p07）：能看「谁删的」，也能按行恢复。</div></div>';
+  main.innerHTML = '<div class="topbar"><span class="title">导入导出</span><div class="spacer"></div><span class="mut">切换：</span><span class="seg"><a data-tab="io" class="on">导入导出</a><a data-tab="trash">回收站</a></span></div><div class="body" style="padding:20px 24px;max-width:980px">' + io + tr + '</div>';
+})();
+</script>
+</body></html>

@@ -1,0 +1,80 @@
+# mtable workspace —— 结构与技术方案 §6 一致。
+# 依赖方向：mt-core 零 IO；mt-db 是唯一声明 sqlx 的 crate；mt-api 不直接连库；
+# mt-worker 与 mt-api 互不引用。
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+license = "Apache-2.0"
+edition = "2024"
+rust-version = "1.89"
+publish = false
+
+[workspace.dependencies]
+mt-core = { path = "crates/mt-core" }
+mt-flow = { path = "crates/mt-flow" }
+mt-db = { path = "crates/mt-db" }
+mt-auth = { path = "crates/mt-auth" }
+mt-api = { path = "crates/mt-api" }
+mt-worker = { path = "crates/mt-worker" }
+mt-storage = { path = "crates/mt-storage" }
+mt-notify = { path = "crates/mt-notify" }
+
+# multipart：导入上传文件（合同 API-M5 §1.1）
+axum = { version = "0.8.9", features = ["multipart"] }
+tokio = { version = "1.54", features = ["macros", "rt-multi-thread", "signal", "time", "net"] }
+# macros：sqlx::migrate! 宏与编译期校验的 query!（D5）；只开 migrate 不会带上宏。
+sqlx = { version = "0.8.6", default-features = false, features = ["runtime-tokio", "postgres", "uuid", "json", "chrono", "migrate", "macros"] }
+uuid = { version = "1.26", features = ["v7", "v4", "serde"] }
+serde = { version = "1", features = ["derive"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
+# IANA 时区库：日期的「今天 / 本周 / 本月」要按请求方时区划分日界
+chrono-tz = "0.10"
+tower-http = { version = "0.6", default-features = false, features = ["fs"] }
+serde_json = "1"
+# Webhook 签名：HMAC-SHA256
+hmac = "0.12"
+sha2 = "0.10"
+# worker 发 Webhook：只要 rustls，不带 openssl
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
+regex = "1"
+ring = "0.17"
+futures = "0.3"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+dotenvy = "0.15"
+# M4：密码哈希（argon2id）+ 随机令牌
+argon2 = "0.5"
+rand = "0.8"
+# M4 实时：SSE 的流（BroadcastStream 要 sync 特性）
+tokio-stream = { version = "0.1", features = ["sync"] }
+# M5 导出：写 XLSX（在内存里拼好，再交给存储层落盘）
+rust_xlsxwriter = { version = "0.105", features = ["constant_memory"] }
+# M5 导出：把文件按流回给浏览器（ReaderStream）
+tokio-util = { version = "0.7", features = ["io"] }
+# M5 存储：字节块
+bytes = "1"
+# M5 导入：读 CSV / TSV（RFC 4180 的引号规则）、读 XLSX、老文件按 GB18030 解码
+calamine = "0.28"
+encoding_rs = "0.8"
+# S3 兼容对象存储（API-M9）：只要 AWS 协议，不带 azure/gcp/fs。它自带的是 reqwest 0.13，
+# TLS / 签名都走 rustls + ring（和 webhook、LDAP 一套，不拖 aws-lc 的 C 编译）；具体 feature 在 mt-storage 里拼
+object_store = { version = "0.14", default-features = false }
+reqwest-0-13 = { package = "reqwest", version = "0.13", default-features = false }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "logging"] }
+async-trait = "0.1"
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring", "tls12", "logging"] }
+webpki-roots = "1.0.12"
+
+# M6 目录登录：LDAP 客户端（只带 rustls，不拖 openssl）
+ldap3 = { version = "0.12", default-features = false, features = ["tls-rustls-ring"] }
+# M9 系统设置：配置热切换的无锁读写（ArcSwap）；端点 / 来源地址校验
+arc-swap = "1"
+url = "2"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

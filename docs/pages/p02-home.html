@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>p02 · 工作台</title><link rel="stylesheet" href="wire.css"><script src="wire.js"></script></head>
+<body>
+<div class="wrap"><div class="frame" data-scope></div>
+<aside class="notes">
+  <h1>p02 工作台（Base 列表）</h1><div class="sub"><span class="tag p0">P0</span><span class="tag route">/w/:workspaceId</span></div>
+  <p>登录后的首页。一个工作区（Workspace）下有多个 Base；Base 之间数据隔离，不跨 Base 关联（§6 第 13 条）。</p>
+  <h3>关键交互</h3>
+  <ol>
+    <li><i class="n">1</i> Base 卡片：图标色 + 名字 + 表数 + 最近更新。点击进 <code>/:baseId/:tableId/:viewId</code>（直接打开上次看的表和视图）。</li>
+    <li><i class="n">2</i> 「新建 Base」三选：空白 / 导入 CSV·XLSX（导入即建表）/ 复制一个 Base（P1）。</li>
+    <li><i class="n">3</i> 全局搜索 <kbd>⌘K</kbd>：找表、找视图、找仪表盘；找到回车直达。</li>
+    <li><i class="n">4</i> 工作区切换器。家庭场景一般只有一个工作区，但多工作区是模型的一部分。</li>
+  </ol>
+  <h3>接口</h3><ul><li><code>GET /api/v1/workspaces/:id/bases</code>（含 last_opened_at）</li><li><code>POST /api/v1/bases</code> · <code>POST /api/v1/bases/:id/duplicate</code></li><li><code>GET /api/v1/search?q=</code></li></ul>
+  <h3>验收</h3><ul><li>空工作区：只有一张大的虚线「新建 Base」卡 + 一句话说明。</li><li>卡片排序 = 最近打开；可置顶（P1）。</li></ul>
+  <div class="nav"><a href="p01-login.html">← p01</a><a href="p03-views.html">p03 表与视图 →</a></div>
+</aside></div>
+<script>
+(function () {
+  var main = W.shell({ rail: 'home' });
+  main.innerHTML = '<div class="topbar"><span class="mut">⌂</span><span class="title">我的工作区<i class="n">4</i></span><span class="mut">⌄</span><div class="spacer"></div><div class="inp ph" style="width:320px">⌕ 搜索表 / 视图 / 仪表盘 <kbd>⌘K</kbd><i class="n">3</i></div><div class="spacer"></div><a class="btn pri">＋ 新建 Base<i class="n">2</i></a><span class="mut">🔔</span><div class="avatar">明</div></div>'
+    + '<div class="body"><div style="padding:18px 20px 0"><b style="font-size:15px">最近打开<i class="n">1</i></b></div>'
+    + '<div class="homegrid">'
+    + [['家庭经营', '#1456F0', '5 张表 · 2 个仪表盘 · 3 条自动化', '2 分钟前'], ['项目追踪 · 装修', '#18A058', '3 张表 · 1 个仪表盘', '昨天'], ['保险与缴费', '#E37318', '2 张表', '12-01'], ['读书清单', '#7B61FF', '1 张表', '11-20'], ['家庭药箱', '#0FB5BF', '1 张表', '11-12']].map(function (b) {
+        return '<a class="bcard"><div class="bi" style="background:' + b[1] + '">' + b[0][0] + '</div><div class="bn">' + b[0] + '</div><div class="bm">' + b[2] + ' · ' + b[3] + '</div></a>';
+      }).join('')
+    + '<a class="bcard new">＋ 新建 Base<br><span class="mut" style="font-size:12px">空白 · 导入 CSV / XLSX</span></a>'
+    + '</div></div>';
+})();
+</script>
+</body></html>

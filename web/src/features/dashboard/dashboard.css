@@ -1,0 +1,109 @@
+/* 仪表盘画布按容器宽度排列。 */
+
+@container (min-width: 240px) and (max-width: 340px) {
+  .mt-chart-pie-legend {
+    width: 43%;
+  }
+}
+
+@container (max-width: 239px) {
+  .mt-chart-pie {
+    flex-direction: column;
+  }
+  .mt-chart-pie-legend {
+    width: 100%;
+    max-width: none;
+    max-height: 52px;
+  }
+}
+
+@container (min-width: 240px) and (max-width: 320px) {
+  .mt-chart-pie { flex-direction: column; gap: 4px; }
+  .mt-chart-pie-legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    max-width: none;
+    max-height: 76px;
+  }
+}
+
+.mt-dash-layout .react-grid-item.react-grid-placeholder {
+  background: var(--mt-primary-weak);
+  border: 1px dashed var(--mt-primary);
+  border-radius: 10px;
+  opacity: 1;
+}
+
+.mt-dash-layout .react-grid-item.react-draggable-dragging {
+  z-index: 30;
+}
+
+/* 编辑态：卡片虚线描边、悬停高亮，拖动手柄在标题行，右下角有改大小的把手 */
+.mt-dash-edit .mt-widget-card {
+  border-style: dashed;
+  border-color: var(--mt-primary-bd);
+}
+
+.mt-dash-edit .react-grid-item:hover .mt-widget-card {
+  box-shadow: 0 0 0 2px var(--mt-primary-weak);
+}
+
+.mt-dash-edit .mt-widget-drag {
+  cursor: grab;
+}
+
+.mt-dash-edit .react-grid-item.react-draggable-dragging .mt-widget-drag {
+  cursor: grabbing;
+}
+
+.mt-dash-edit .react-grid-item > .react-resizable-handle {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.mt-dash-edit .react-grid-item:hover > .react-resizable-handle {
+  opacity: 1;
+}
+
+.mt-dash-edit .react-grid-item > .react-resizable-handle::after {
+  border-color: var(--mt-primary);
+}
+
+/* 窄屏：指标卡两列，其余占满一行，高度固定（没有栅格就没有拖拽，编辑布局需在宽屏下进行） */
+.mt-dash-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.mt-dash-flow > * {
+  grid-column: span 1;
+  min-width: 0;
+}
+
+.mt-dash-flow > [data-type='metric'] {
+  height: 108px;
+}
+
+.mt-dash-flow[data-wide='true'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.mt-dash-flow[data-wide='true'] > :not([data-type='metric']) {
+  grid-column: span 2;
+}
+
+.mt-dash-flow > [data-type='text'] {
+  height: auto;
+  min-height: 120px;
+}
+
+.mt-dash-flow > :not([data-type='metric']):not([data-type='text']) {
+  height: 260px;
+}
+
+.mt-dash-flow > [data-type='table'],
+.mt-dash-flow > [data-type='pivot'] {
+  height: 320px;
+}

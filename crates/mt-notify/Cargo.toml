@@ -1,0 +1,22 @@
+[package]
+name = "mt-notify"
+version.workspace = true
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "邮件与群机器人通知渠道适配器"
+
+[dependencies]
+ring = "0.17"
+mt-core.workspace = true
+base64 = "0.22"
+chrono.workspace = true
+hmac.workspace = true
+reqwest.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tokio = { workspace = true, features = ["io-util", "net"] }
+tokio-rustls.workspace = true
+webpki-roots.workspace = true
+rustls.workspace = true

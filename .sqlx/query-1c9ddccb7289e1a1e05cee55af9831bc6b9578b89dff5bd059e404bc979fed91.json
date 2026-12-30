@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE mt_data.record SET data = $3, version = $4, updated_by = $5, updated_at = $6\n         WHERE id = $1 AND version = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4",
+        "Jsonb",
+        "Int4",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1c9ddccb7289e1a1e05cee55af9831bc6b9578b89dff5bd059e404bc979fed91"
+}

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>index · 页面清单</title><link rel="stylesheet" href="wire.css"><script src="wire.js"></script></head>
+<body>
+<div class="wrap" style="display:block;overflow:auto;background:#fff"><div class="idx">
+  <h1>mtable 页面清单与交互稿（v0.1）</h1>
+  <div class="sub">P0 共 16 张页面 · 中保真线框 · 版式尺寸照 NocoDB（rail 54px / 二级栏 240px / 视图切换条 40px / 工具条 36px / 列头 32px / 行高 36px）。每页右侧橙黄色面板是说明：<b>橙色圆圈数字</b>对应图中标注。配套文档：<a href="../业务说明书.md">业务说明书</a> · <a href="../技术方案.md">技术方案</a></div>
+  <div class="cols">
+    <div>
+      <table>
+        <tr><td class="grp" colspan="4">A · 入口</td></tr>
+        <tr><th>#</th><th>页面</th><th>路由</th><th>一句话</th></tr>
+        <tr><td>p01</td><td><a href="p01-login.html">登录 / 注册</a></td><td><code>/signin</code></td><td>邮箱密码 + OIDC；注册可关、靠邀请</td></tr>
+        <tr><td>p02</td><td><a href="p02-home.html">工作台</a></td><td><code>/w/:wsId</code></td><td>Base 卡片列表、新建、⌘K 搜索</td></tr>
+        <tr><td class="grp" colspan="4">B · 表与视图（同一页内切换）</td></tr>
+        <tr><td>p03</td><td><a href="p03-views.html">表与视图</a></td><td><code>/:baseId/:tableId/:viewId</code></td><td>网格 / 看板 / 画册 / 日历 / 甘特 / 表单编辑，六个 tab 可点</td></tr>
+        <tr><td>p04</td><td><a href="p04-form-public.html">公开表单</a></td><td><code>/f/:token</code></td><td>免登录填写态；手机自适应</td></tr>
+        <tr><td class="grp" colspan="4">C · 覆盖在表格页上的面板</td></tr>
+        <tr><td>p05</td><td><a href="p05-field.html">字段配置</a></td><td>抽屉 416px</td><td>类型选择器 + 按类型渲染的配置；公式 / 关联 / 查找 / 汇总 / 按钮</td></tr>
+        <tr><td>p06</td><td><a href="p06-view-config.html">视图配置</a></td><td>下拉 360px</td><td>字段显隐排序、筛选（嵌套）、分组、排序</td></tr>
+        <tr><td>p07</td><td><a href="p07-record.html">记录详情</a></td><td>右 dock 面板</td><td>逐字段编辑 + 字段级变更历史（L2）</td></tr>
+        <tr><td class="grp" colspan="4">D · 仪表盘</td></tr>
+        <tr><td>p08</td><td><a href="p08-dashboard.html">仪表盘查看</a></td><td><code>/:baseId/dash/:id</code></td><td>12 栅格画布，8 种组件，点图下钻</td></tr>
+        <tr><td>p09</td><td><a href="p09-dashboard-edit.html">仪表盘编辑</a></td><td><code>…/edit</code></td><td>左侧组件库、拖动改布局、右侧数据源配置</td></tr>
+      </table>
+    </div>
+    <div>
+      <table>
+        <tr><td class="grp" colspan="4">E · 自动化</td></tr>
+        <tr><td>p10</td><td><a href="p10-automation.html">自动化列表</a></td><td><code>/:baseId/automations</code></td><td>每条：名称 / 触发器 / 状态 / 最近运行</td></tr>
+        <tr><td>p11</td><td><a href="p11-automation-edit.html">自动化编辑器</a></td><td><code>…/:id/edit</code></td><td>1 触发器 + 有序步骤；草稿 / 发布分离</td></tr>
+        <tr><td>p12</td><td><a href="p12-automation-runs.html">运行日志</a></td><td><code>…/:id/runs</code></td><td>每次运行每步状态与耗时；从失败步续跑</td></tr>
+        <tr><td class="grp" colspan="4">F · 协作与设置</td></tr>
+        <tr><td>p13</td><td><a href="p13-members.html">成员与权限</a></td><td><code>/:baseId/settings/members</code></td><td>四个角色、邀请、默认角色；细粒度 P1 置灰</td></tr>
+        <tr><td>p14</td><td><a href="p14-share.html">分享</a></td><td>弹窗</td><td>协作邀请 / 公开链接（密码、有效期）/ 嵌入</td></tr>
+        <tr><td>p15</td><td><a href="p15-base-settings.html">Base 设置</a></td><td><code>/:baseId/settings/:slug</code></td><td>导入导出 + 回收站（同一壳）</td></tr>
+        <tr><td class="grp" colspan="4">G · 移动端</td></tr>
+        <tr><td>p16</td><td><a href="p16-mobile.html">移动端四屏</a></td><td>375px</td><td>Base 列表 / 卡片化的网格 / 表单 / 仪表盘</td></tr>
+      </table>
+      <h3 style="margin-top:18px">怎么读</h3>
+      <ul>
+        <li>所有页面在浏览器直接打开即可（纯静态，无依赖）。p03 的六个 tab、p06 的四个下拉 tab、p11 的步骤、p15 的设置菜单都能点。</li>
+        <li>尺寸是<b>需求</b>不是装饰：40 / 36 / 32 / 36 / 80 / 416 / 320 都写进了业务说明书 §2.18。</li>
+        <li>颜色全部走 CSS 变量（见 wire.css 顶部 <code>:root</code>），这就是未来 theme.json 的形状。</li>
+      </ul>
+      <h3>没有画的（P1/P2）</h3>
+      <ul><li>画册 Gallery（第 6 批 V1 已实现）；时间线 / 列表 / 地图（P2）</li><li>行级 / 字段级细粒度权限编辑器（P1，p13 里只有入口）</li><li>模板市场、App Builder、AI 建表（不做）</li><li>回收站里单条恢复的确认框、导入的列映射步骤（P1 画）</li></ul>
+    </div>
+  </div>
+</div></div>
+</body></html>

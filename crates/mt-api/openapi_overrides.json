@@ -1,0 +1,3621 @@
+{
+  "types": {
+    "AutomationGraphInput": "mt_core::automation_graph::FlowGraph (input)",
+    "AutomationResponse": "mt_core::automation::Automation",
+    "AutomationStepType": "mt_core::automation::StepType",
+    "AutomationTriggerType": "mt_core::automation::TriggerType",
+    "BaseResponse": "mt_core::meta::Base",
+    "DashboardResponse": "mt_core::dashboard::Dashboard",
+    "DashboardWidgetData": "mt_core::dashboard::WidgetData",
+    "DependenciesResponse": "mt_core::events::DependenciesResult",
+    "EventsResponse": "mt_core::events::EventsResult",
+    "FieldChoice": "mt_core::field::Choice",
+    "FilterResponse": "mt_core::dashboard_filter::DashboardFilter",
+    "GroupByInput": "mt_core::stats::GroupBy (input)",
+    "GroupStatResponse": "mt_core::dashboard::GroupStat",
+    "HookField": "mt_core::hook::HookField",
+    "ImportPlanResponse": "mt_db::import_plans::Plan",
+    "ImportPlanRow": "mt_db::import_plans::RunRow",
+    "ImportPlanRun": "mt_db::import_plans::Run",
+    "ImportRowResult": "mt_api::import_plans::RowResult",
+    "InviteResponse": "mt_api::members::InviteOut",
+    "JobResponse": "mt_db::jobs::Job",
+    "KanbanStackResponse": "mt_core::events::KanbanStack",
+    "LlmCallResponse": "mt_api::llm_calls::CallView",
+    "LlmTaskStats": "mt_db::llm_calls::TaskStats",
+    "McpCallResponse": "mt_db::mcp_calls::Call",
+    "Me": "mt_api::auth::Me",
+    "ModelResponse": "mt_db::import_plans::ModelConnection",
+    "PolicyResponse": "mt_db::permissions::Policy",
+    "RoleResponse": "mt_core::role::Role",
+    "SettingsDocument": "mt_core::settings::Settings (input)",
+    "TableResponse": "mt_core::meta::Table",
+    "TokenResponse": "mt_api::auth::TokenOut",
+    "TriggerConfigResponse": "mt_core::automation::TriggerConfig",
+    "ViewResponse": "mt_core::meta::View",
+    "WebhookResponse": "mt_db::webhooks::Webhook"
+  },
+  "schemas": {
+    "DailySnapshot": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "timeZone": {
+          "type": "string"
+        },
+        "widgets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/Widget"
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/DashboardWidgetData"
+          }
+        },
+        "tables": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/TableResponse"
+          }
+        },
+        "labels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          }
+        }
+      },
+      "required": [
+        "title",
+        "timeZone",
+        "widgets",
+        "items",
+        "tables",
+        "labels",
+        "members"
+      ]
+    },
+    "EndpointInfo": {
+      "type": "object",
+      "properties": {
+        "endpointId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "automationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "mode": {
+          "enum": [
+            "bearer",
+            "signature"
+          ]
+        },
+        "status": {
+          "enum": [
+            "enabled",
+            "disabled"
+          ]
+        },
+        "version": {
+          "type": "integer"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/HookField"
+          }
+        },
+        "retentionDays": {
+          "type": "integer"
+        },
+        "path": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "rotatedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "disabledAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "createdBy": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "name"
+          ]
+        }
+      },
+      "required": [
+        "endpointId",
+        "automationId",
+        "mode",
+        "status",
+        "version",
+        "fields",
+        "retentionDays",
+        "path",
+        "createdAt",
+        "rotatedAt",
+        "disabledAt",
+        "createdBy"
+      ]
+    },
+    "LinkCandidates": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/LinkLabel"
+          }
+        },
+        "nextCursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "nextCursor"
+      ]
+    },
+    "LinkInfo": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "viewId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "version": {
+          "type": "integer"
+        },
+        "fieldIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "hasPassword": {
+          "type": "boolean"
+        },
+        "expiresAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdBy": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "name"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "viewId",
+        "version",
+        "fieldIds",
+        "hasPassword",
+        "expiresAt",
+        "createdAt",
+        "updatedAt",
+        "createdBy"
+      ]
+    },
+    "LinkLabel": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "primary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "primary"
+      ]
+    },
+    "McpMessage": {
+      "type": "object",
+      "properties": {
+        "jsonrpc": {
+          "const": "2.0"
+        },
+        "id": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "method": {
+          "type": "string"
+        },
+        "params": {
+          "type": [
+            "array",
+            "object"
+          ]
+        },
+        "result": {},
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "integer"
+            },
+            "message": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "message"
+          ]
+        }
+      }
+    },
+    "ProbeResult": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "latencyMs": {
+          "type": "integer"
+        },
+        "error": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        }
+      }
+    },
+    "ReviewRow": {
+      "type": "object",
+      "properties": {
+        "number": {
+          "type": "integer"
+        },
+        "cells": {
+          "type": "object"
+        },
+        "data": {
+          "type": "object"
+        },
+        "action": {
+          "type": "string"
+        },
+        "displayCells": {
+          "type": "object"
+        },
+        "status": {
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "issue": {
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "plannedLinks": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "before": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "canUnskip": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "number",
+        "cells",
+        "data",
+        "action",
+        "displayCells",
+        "status",
+        "reason",
+        "issue",
+        "plannedLinks",
+        "retryable",
+        "before",
+        "canUnskip"
+      ]
+    },
+    "VisibleTable": {
+      "allOf": [
+        {
+          "$ref": "#/components/schemas/TableResponse"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "restricted": {
+              "type": "boolean"
+            }
+          }
+        }
+      ]
+    },
+    "mt_core.automation.Step": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/components/schemas/AutomationStepType"
+        },
+        "config": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "key",
+        "type",
+        "config"
+      ]
+    },
+    "mt_core.automation.Trigger": {
+      "$ref": "#/components/schemas/mt_core.automation.TriggerConfig"
+    },
+    "mt_core.field.Choice.input": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "color": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "mt_core.field.FieldOptions": {
+      "type": "object",
+      "properties": {
+        "choices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/mt_core.field.Choice"
+          }
+        },
+        "multiple": {
+          "type": "boolean"
+        },
+        "format": {
+          "type": "string"
+        },
+        "symbol": {
+          "type": "string"
+        },
+        "max": {
+          "type": "number"
+        },
+        "precision": {
+          "type": "integer"
+        },
+        "expression": {
+          "type": "string"
+        },
+        "resultType": {
+          "type": "string"
+        },
+        "source": {
+          "type": "object"
+        },
+        "sources": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object"
+          }
+        },
+        "display": {
+          "type": "object",
+          "properties": {
+            "format": {
+              "enum": [
+                "currency",
+                "percent",
+                "progress",
+                "rating"
+              ]
+            },
+            "precision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8
+            },
+            "symbol": {
+              "type": "string"
+            },
+            "max": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "format"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "color": {
+          "type": "string"
+        },
+        "automationId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "confirm": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tableId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "bidirectional": {
+          "type": "boolean"
+        },
+        "reverseFieldId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "filter": {
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "linkFieldId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "targetFieldId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "agg": {
+          "enum": [
+            "sum",
+            "avg",
+            "min",
+            "max",
+            "count",
+            "countFilled",
+            "countEmpty",
+            "countUnique",
+            "values"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "mt_core.field.FieldOptions.input": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "choices": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/mt_core.field.Choice.input"
+              }
+            },
+            "multiple": {
+              "type": "boolean"
+            },
+            "format": {
+              "type": "string"
+            },
+            "symbol": {
+              "type": "string"
+            },
+            "max": {
+              "type": "number"
+            },
+            "precision": {
+              "type": "integer"
+            },
+            "expression": {
+              "type": "string"
+            },
+            "resultType": {
+              "type": "string"
+            },
+            "source": {
+              "type": "object"
+            },
+            "sources": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object"
+              }
+            },
+            "display": {
+              "type": "object",
+              "properties": {
+                "format": {
+                  "enum": [
+                    "currency",
+                    "percent",
+                    "progress",
+                    "rating"
+                  ]
+                },
+                "precision": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 8
+                },
+                "symbol": {
+                  "type": "string"
+                },
+                "max": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "format"
+              ]
+            },
+            "label": {
+              "type": "string"
+            },
+            "color": {
+              "type": "string"
+            },
+            "automationId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "confirm": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "tableId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "bidirectional": {
+              "type": "boolean"
+            },
+            "reverseFieldId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "filter": {
+              "anyOf": [
+                {
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "linkFieldId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "targetFieldId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "agg": {
+              "enum": [
+                "sum",
+                "avg",
+                "min",
+                "max",
+                "count",
+                "countFilled",
+                "countEmpty",
+                "countUnique",
+                "values"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "mt_core.stats.GroupByOrId.input": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "$ref": "#/components/schemas/mt_core.stats.GroupBy.input"
+        }
+      ]
+    },
+    "mt_core.stats.GroupByParam.input": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/mt_core.stats.GroupByOrId.input"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/mt_core.stats.GroupByOrId.input"
+          },
+          "maxItems": 1
+        }
+      ]
+    }
+  },
+  "handlers": {
+    "audit::anchors": {
+      "query": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "cursor": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "audit::verify": {
+      "query": {
+        "type": "object",
+        "properties": {
+          "full": {
+            "type": "string",
+            "enum": [
+              "0",
+              "1"
+            ]
+          },
+          "external": {
+            "type": "string",
+            "enum": [
+              "0",
+              "1"
+            ]
+          }
+        }
+      }
+    },
+    "auth::create_token": {
+      "responses": {
+        "201": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/TokenResponse"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "token": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "token"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "auth::login": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Me"
+              }
+            }
+          }
+        }
+      }
+    },
+    "auth::logout": {
+      "responses": {
+        "204": {
+          "description": "请求成功"
+        }
+      }
+    },
+    "auth::revoke_session": {
+      "responses": {
+        "204": {
+          "description": "请求成功"
+        }
+      }
+    },
+    "auth::setup": {
+      "responses": {
+        "201": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Me"
+              }
+            }
+          }
+        }
+      }
+    },
+    "automations::click_button": {
+      "responses": {
+        "202": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "runId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "merged": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "runId",
+                  "merged"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "automations::create": {
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "tableId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "trigger": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "$ref": "#/components/schemas/AutomationTriggerType"
+                    },
+                    "config": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "config"
+                  ]
+                },
+                "steps": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "$ref": "#/components/schemas/AutomationStepType"
+                      },
+                      "config": {
+                        "type": "object"
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "type",
+                      "config"
+                    ]
+                  }
+                },
+                "description": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "graph": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/AutomationGraphInput"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "tableId",
+                "name",
+                "trigger",
+                "steps"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "automations::edit_flow_row": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ReviewRow"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "automations::edit_flow_rows_handler": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "rows": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/ReviewRow"
+                    }
+                  }
+                },
+                "required": [
+                  "rows"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "automations::flow_preview": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "stepKey": {
+                    "type": "string"
+                  },
+                  "stepName": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "tableId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "columns": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  },
+                  "rows": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/ReviewRow"
+                    }
+                  },
+                  "counts": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "integer"
+                    }
+                  },
+                  "previousVersion": {
+                    "type": "boolean",
+                    "description": "当前发布版与原运行版本不同，核对及后续步骤按原版本继续"
+                  },
+                  "writeCounts": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "integer"
+                    }
+                  },
+                  "next": {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "query": {
+        "type": "object",
+        "properties": {
+          "after": {
+            "type": "integer"
+          },
+          "q": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "automations::list": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/AutomationResponse"
+                    }
+                  }
+                },
+                "required": [
+                  "items"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "automations::replace": {
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "tableId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "trigger": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "$ref": "#/components/schemas/AutomationTriggerType"
+                    },
+                    "config": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "config"
+                  ]
+                },
+                "steps": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "$ref": "#/components/schemas/AutomationStepType"
+                      },
+                      "config": {
+                        "type": "object"
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "type",
+                      "config"
+                    ]
+                  }
+                },
+                "description": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "graph": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/AutomationGraphInput"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "tableId",
+                "name",
+                "trigger",
+                "steps"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "automations::rerun": {
+      "responses": {
+        "202": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "runId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "runId"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "automations::resume_run": {
+      "responses": {
+        "202": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "runId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "runId"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "automations::retry_delivery": {
+      "responses": {
+        "202": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "deliveryId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "deliveryId"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "automations::retry_flow_row": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ReviewRow"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "automations::run": {
+      "responses": {
+        "202": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "runId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "runId"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "automations::runs": {
+      "query": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "automations::unskip_flow_row": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ReviewRow"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "bases::archive": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Archive"
+              }
+            }
+          }
+        }
+      }
+    },
+    "bases::get": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "base": {
+                    "$ref": "#/components/schemas/BaseResponse"
+                  },
+                  "tables": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/VisibleTable"
+                    }
+                  },
+                  "dashboards": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/DashboardResponse"
+                    }
+                  }
+                },
+                "required": [
+                  "base",
+                  "tables",
+                  "dashboards"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "bases::list": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/BaseResponse"
+                    }
+                  }
+                },
+                "required": [
+                  "items"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "bases::restore": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestoreResult"
+              }
+            }
+          }
+        }
+      }
+    },
+    "comments::table_comments": {
+      "query": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "cursor": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "dashboards::daily": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DailyReport"
+              }
+            }
+          }
+        }
+      }
+    },
+    "dashboards::daily_pdf": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/pdf": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "dashboards::data": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "widgets": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/DashboardWidgetData"
+                    }
+                  }
+                },
+                "required": [
+                  "widgets"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "query": {
+        "type": "object",
+        "properties": {
+          "timeZone": {
+            "type": "string"
+          },
+          "f": {
+            "type": "string",
+            "description": "Base64URL 编码的仪表盘筛选状态"
+          }
+        }
+      }
+    },
+    "dashboards::get": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "dashboard": {
+                    "$ref": "#/components/schemas/DashboardResponse"
+                  },
+                  "widgets": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Widget"
+                    }
+                  },
+                  "filters": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/FilterResponse"
+                    }
+                  }
+                },
+                "required": [
+                  "dashboard",
+                  "widgets",
+                  "filters"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "dashboards::list": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/DashboardResponse"
+                    }
+                  }
+                },
+                "required": [
+                  "items"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "dashboards::list_filters": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/FilterResponse"
+                    }
+                  }
+                },
+                "required": [
+                  "items"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "dashboards::options": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "dashboards::set_layout": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Widget"
+                    }
+                  }
+                },
+                "required": [
+                  "items"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "exports::create": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "text/csv": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "text/calendar": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "202": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JobResponse"
+              }
+            }
+          }
+        }
+      }
+    },
+    "exports::file": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "text/csv": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "text/calendar": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "exports::jobs": {
+      "query": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "files::download": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "files::upload": {
+      "requestBody": {
+        "required": true,
+        "content": {
+          "multipart/form-data": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "file": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "required": [
+                "file"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "history::record_revisions": {
+      "query": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "op": {
+            "type": "string"
+          },
+          "fieldId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      }
+    },
+    "history::table_events": {
+      "query": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "since": {
+            "type": "string"
+          },
+          "ops": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "hook_endpoints::create": {
+      "responses": {
+        "201": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/EndpointInfo"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "credential": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "credential"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "hook_endpoints::get_one": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EndpointInfo"
+              }
+            }
+          }
+        }
+      }
+    },
+    "hook_endpoints::receive": {
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "description": "字段由发布的 Webhook 触发器定义。",
+              "additionalProperties": true
+            }
+          }
+        }
+      },
+      "responses": {
+        "202": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "receipt": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "duplicate": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "receipt",
+                  "duplicate"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "hook_endpoints::rotate": {
+      "responses": {
+        "201": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "endpointId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "version": {
+                    "type": "integer"
+                  },
+                  "credential": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "endpointId",
+                  "version",
+                  "credential"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "import_plans::edit_row": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportRowResult"
+              }
+            }
+          }
+        }
+      }
+    },
+    "import_plans::list": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/ImportPlanResponse"
+                    }
+                  }
+                },
+                "required": [
+                  "items"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "import_plans::rows": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/ImportPlanRow"
+                    }
+                  },
+                  "next": {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "items",
+                  "next"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "import_plans::runs": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/ImportPlanRun"
+                    }
+                  }
+                },
+                "required": [
+                  "items"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "import_plans::status": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "run": {
+                    "$ref": "#/components/schemas/ImportPlanRun"
+                  },
+                  "counts": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "required": [
+                  "run",
+                  "counts"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "imports::upload": {
+      "requestBody": {
+        "required": true,
+        "content": {
+          "multipart/form-data": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "file": {
+                  "type": "string",
+                  "format": "binary"
+                },
+                "baseId": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "required": [
+                "file",
+                "baseId"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "live::events": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "text/event-stream": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "llm_calls::export": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/x-ndjson": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "llm_calls::list": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/LlmCallResponse"
+                    }
+                  },
+                  "next": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "items",
+                  "next"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "llm_calls::stats": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tasks": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/LlmTaskStats"
+                    }
+                  },
+                  "total": {
+                    "type": "object",
+                    "properties": {
+                      "calls": {
+                        "type": "integer"
+                      },
+                      "success": {
+                        "type": "integer"
+                      },
+                      "successRate": {
+                        "type": "number"
+                      },
+                      "p50Ms": {
+                        "type": "number"
+                      },
+                      "p95Ms": {
+                        "type": "number"
+                      },
+                      "promptTokens": {
+                        "anyOf": [
+                          {
+                            "type": "integer"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "completionTokens": {
+                        "anyOf": [
+                          {
+                            "type": "integer"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "overridden": {
+                        "type": "integer"
+                      },
+                      "overriddenRate": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "calls",
+                      "success",
+                      "successRate",
+                      "p50Ms",
+                      "p95Ms",
+                      "promptTokens",
+                      "completionTokens",
+                      "overridden",
+                      "overriddenRate"
+                    ]
+                  }
+                },
+                "required": [
+                  "tasks",
+                  "total"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "mcp::endpoint": {
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/McpMessage"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/McpMessage"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/McpMessage"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/McpMessage"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "202": {
+          "description": "请求成功"
+        }
+      }
+    },
+    "mcp_keys::calls": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/McpCallResponse"
+                    }
+                  }
+                },
+                "required": [
+                  "items"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "members::accept_invite": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Me"
+              }
+            }
+          }
+        },
+        "201": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Me"
+              }
+            }
+          }
+        }
+      }
+    },
+    "members::create_invite": {
+      "responses": {
+        "201": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteResponse"
+              }
+            }
+          }
+        }
+      }
+    },
+    "model_connections::list": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/ModelResponse"
+                    }
+                  }
+                },
+                "required": [
+                  "items"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "model_connections::test": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "category": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "category"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "notifications::list": {
+      "query": {
+        "type": "object",
+        "properties": {
+          "unread": {
+            "type": "string",
+            "enum": [
+              "0",
+              "1"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "cursor": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "notifications::push_key": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "key"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "notifications::read_all": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "updated": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "updated"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "notifications::unread_count": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "count": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "count"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "openapi::document": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "openapi": {
+                    "type": "string"
+                  },
+                  "info": {
+                    "type": "object"
+                  },
+                  "paths": {
+                    "type": "object"
+                  },
+                  "components": {
+                    "type": "object"
+                  },
+                  "x-tables": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "public_forms::asset": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "public_forms::link_candidates": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkCandidates"
+              }
+            }
+          }
+        }
+      }
+    },
+    "public_forms::submit": {
+      "responses": {
+        "201": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "recordId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "recordId"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "public_shares::attachment": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "public_shares::create": {
+      "responses": {
+        "201": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/LinkInfo"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "token": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "token"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "public_shares::events": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicEvents"
+              }
+            }
+          }
+        }
+      }
+    },
+    "public_shares::filter_report": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicReport"
+              }
+            }
+          }
+        }
+      }
+    },
+    "public_shares::list": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/LinkInfo"
+                    }
+                  }
+                },
+                "required": [
+                  "items"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "public_shares::meta": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicMeta"
+              }
+            }
+          }
+        }
+      }
+    },
+    "public_shares::open": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicGrant"
+              }
+            }
+          }
+        }
+      }
+    },
+    "public_shares::publish_dashboard": {
+      "responses": {
+        "201": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewReportLink"
+              }
+            }
+          }
+        }
+      }
+    },
+    "public_shares::publish_record": {
+      "responses": {
+        "201": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewReportLink"
+              }
+            }
+          }
+        }
+      }
+    },
+    "public_shares::report": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicReport"
+              }
+            }
+          }
+        }
+      }
+    },
+    "public_shares::report_links": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/LinkInfo"
+                    }
+                  }
+                },
+                "required": [
+                  "items"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "public_shares::rotate": {
+      "responses": {
+        "201": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "version": {
+                    "type": "integer"
+                  },
+                  "token": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "version",
+                  "token"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "public_shares::rows": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicRows"
+              }
+            }
+          }
+        }
+      }
+    },
+    "public_shares::stats": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicStats"
+              }
+            }
+          }
+        }
+      }
+    },
+    "records::bulk": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkResult"
+              }
+            }
+          }
+        }
+      },
+      "query": {
+        "type": "object",
+        "properties": {
+          "timeZone": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "records::delete": {
+      "responses": {
+        "204": {
+          "description": "请求成功"
+        }
+      },
+      "query": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "records::get": {
+      "query": {
+        "type": "object",
+        "properties": {
+          "timeZone": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "records::insert": {
+      "responses": {
+        "201": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Record"
+              }
+            }
+          }
+        }
+      },
+      "query": {
+        "type": "object",
+        "properties": {
+          "timeZone": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "records::patch": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Record"
+              }
+            }
+          }
+        }
+      },
+      "query": {
+        "type": "object",
+        "properties": {
+          "timeZone": {
+            "type": "string"
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "scope::candidates": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ]
+                    }
+                  },
+                  "more": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "items",
+                  "more"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "scope::list": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/PolicyResponse"
+                    }
+                  }
+                },
+                "required": [
+                  "items"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "scope::preview": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "count": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "count"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "settings::notification_test": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProbeResult"
+              }
+            }
+          }
+        }
+      }
+    },
+    "settings::put": {
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SettingsDocument"
+            }
+          }
+        }
+      },
+      "query": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "expectedVersion"
+        ]
+      }
+    },
+    "settings::storage_jobs": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/JobResponse"
+                    }
+                  }
+                },
+                "required": [
+                  "items"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "settings::storage_test": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProbeResult"
+              }
+            }
+          }
+        }
+      }
+    },
+    "tables::get": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VisibleTable"
+              }
+            }
+          }
+        }
+      }
+    },
+    "tables::link_candidates": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkCandidates"
+              }
+            }
+          }
+        }
+      }
+    },
+    "tables::list_by_base": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/VisibleTable"
+                    }
+                  }
+                },
+                "required": [
+                  "items"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "tables::patch": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VisibleTable"
+              }
+            }
+          }
+        }
+      }
+    },
+    "tables::record_labels": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/LinkLabel"
+                    }
+                  }
+                },
+                "required": [
+                  "items"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "trash::list": {
+      "query": {
+        "type": "object",
+        "properties": {
+          "baseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "cursor": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "views::dependencies": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DependenciesResponse"
+              }
+            }
+          }
+        }
+      }
+    },
+    "views::events": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventsResponse"
+              }
+            }
+          }
+        }
+      }
+    },
+    "views::get_visibility": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "visibleRoles": {
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/RoleResponse"
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "visibleRoles"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "views::kanban": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "stacks": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/KanbanStackResponse"
+                    }
+                  }
+                },
+                "required": [
+                  "stacks"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "views::records_get": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordPage"
+              }
+            }
+          }
+        }
+      },
+      "query": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "filter": {
+            "type": "string",
+            "description": "URL 编码的 JSON"
+          },
+          "sort": {
+            "type": "string",
+            "description": "URL 编码的 JSON"
+          },
+          "groupBy": {
+            "type": "string",
+            "description": "URL 编码的 JSON"
+          }
+        }
+      }
+    },
+    "views::records_search": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordPage"
+              }
+            }
+          }
+        }
+      }
+    },
+    "views::records_search_table": {
+      "query": {
+        "type": "object",
+        "properties": {
+          "widgetId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "仪表盘下钻时，叠加以本表为数据源的已保存组件筛选。请求体可另传 drill，按组件维度顺序用 and 组合分组规则，每个维度一条。"
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordPage"
+              }
+            }
+          }
+        }
+      }
+    },
+    "views::reorder": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/ViewResponse"
+                    }
+                  }
+                },
+                "required": [
+                  "items"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "views::rotate_share": {
+      "responses": {
+        "201": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "token"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "views::share": {
+      "responses": {
+        "201": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "token"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "views::stats": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "groups": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/GroupStatResponse"
+                    }
+                  }
+                },
+                "required": [
+                  "groups"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "webhooks::deliveries": {
+      "query": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "webhooks::list": {
+      "responses": {
+        "200": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/WebhookResponse"
+                    }
+                  }
+                },
+                "required": [
+                  "items"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "webhooks::test": {
+      "responses": {
+        "202": {
+          "description": "请求成功",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "deliveryId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "deliveryId"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

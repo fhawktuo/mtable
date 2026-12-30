@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>p05 · 字段配置</title><link rel="stylesheet" href="wire.css"><script src="wire.js"></script></head>
+<body>
+<div class="wrap"><div class="frame" data-scope></div>
+<aside class="notes">
+  <h1>p05 字段配置（抽屉）</h1><div class="sub"><span class="tag p0">P0</span><span class="tag route">抽屉 416px，从网格列头 ⋯ → 编辑字段 / + 新增字段</span></div>
+  <p>照 NocoDB <code>EditOrAdd.vue</code> 的结构：<b>类型选择器 → 字段名 → 描述 → 按类型渲染的配置 → sticky 保存栏</b>。「配置区」里三个 tab 可以点，是三种最难类型的示例。</p>
+  <h3>关键交互</h3>
+  <ol>
+    <li><i class="n">1</i> 类型选择器：搜索 + 分组（文本 / 数值 / 选择 / 日期 / 协作 / 关联 / 高级）。<b>改类型 = 转换数据</b>，有不兼容值时先弹「N 个值将变为空」确认，不静默丢。</li>
+    <li><i class="n">2</i> 字段名同表唯一；描述显示在填写态（表单 / 展开记录）。</li>
+    <li><i class="n">3</i> 配置区按类型渲染。新建字段时<b>类型可以后选</b>：先给名字，保存前必须选类型。</li>
+    <li><i class="n">4</i> 保存：<b>加字段是瞬时操作</b>（JSONB 无 DDL，实测 &lt; 2ms），不需要进度条；改名 / 改类型若影响索引则异步重建，列头显示小转圈。</li>
+  </ol>
+  <h3>各类型的配置项（P0 全集）</h3>
+  <ul>
+    <li><b>单选 / 多选</b>：选项（名 + 颜色，可拖动排序）、默认值、选项顺序（手动 / 按名称）。选项改颜色不改值；删选项 = 值变空（提示受影响行数）。</li>
+    <li><b>公式</b>：编辑器 = textarea + 「插入字段」+ 函数面板（逻辑 / 数学 / 文本 / 日期 / 聚合）+ 实时结果预览（取前 3 条真实记录）+ 错误（<code>FORMULA_PARSE_ERROR</code> / <code>FORMULA_CYCLE</code> / <code>FORMULA_REF_UNKNOWN</code>）。语法 <code>{字段名}</code>，同表引用；跨表用查找 / 汇总先拉过来。</li>
+    <li><b>关联记录</b>：目标表（同 Base）+ 关系（一对多 / 多对多）+ 是否双向（双向会在目标表自动建一个反向关联字段）+ 限制关联范围（P1）。</li>
+    <li><b>查找引用</b>：选一个关联字段 → 选目标表字段；显示「同源字段」。<b>不存值</b>。</li>
+    <li><b>汇总 / 条件汇总</b>：关联字段 + 聚合函数（count / sum / avg / min / max）+ 被聚合字段 + <b>筛选条件（可引用当前行字段）</b>。后者是家庭记账能搭出来的唯一前提（说明书 §2.16）。</li>
+    <li><b>按钮</b>：文案 / 颜色 / 图标 / 绑定一条自动化 / 点击前确认 / 最大点击次数。</li>
+    <li><b>数字 / 金额</b>：精度、千分位、货币符号；<b>日期</b>：格式、是否含时间、时区；<b>成员</b>：单选 / 多选；<b>附件</b>：限制类型 / 大小 / 数量。</li>
+  </ul>
+  <h3>接口</h3><p><code>POST /fields</code> · <code>PATCH /fields/:id</code> · <code>POST /fields/:id/convert</code>（预览受影响行数 → 确认）· <code>POST /fields/formula/validate</code></p>
+
+  <div class="nav"><a href="p04-form-public.html">← p04</a><a href="p06-view-config.html">p06 视图配置 →</a></div>
+</aside></div>
+<script>
+(function () {
+  var types = [['Aa', '单行文本'], ['≡', '多行文本'], ['#', '数字'], ['¥', '金额'], ['%', '百分比'], ['≡#', '自动编号'], ['▣', '单选', 1], ['∥', '多选'], ['☑', '复选框'], ['▤', '日期'], ['▤◷', '日期时间'], ['◯', '成员'], ['▹', '附件'], ['⇄', '关联记录'], ['⤷', '查找引用'], ['Σ', '汇总 / 条件汇总'], ['ƒ', '公式'], ['▭', '按钮'], ['★', '评分'], ['⚲', '地理位置', 2]].map(function (t) { return '<a class="type' + (t[2] === 1 ? ' on' : '') + (t[2] === 2 ? ' dis' : '') + '"><i>' + t[0] + '</i>' + t[1] + '</a>'; }).join('');
+  var opts = [['待办', '#8F959E'], ['进行中', '#1456F0'], ['已完成', '#18A058'], ['已取消', '#D93026']].map(function (o) { return '<div class="fldrow"><span class="grip">⋮⋮</span><span class="dot" style="background:' + o[1] + ';margin:0"></span><div class="inp grow">' + o[0] + '</div><span class="mut">🎨</span><span class="mut">×</span></div>'; }).join('');
+  var main = W.shell({ rail: 'base', table: 't3' });
+  var drawer = '<div class="drawer" style="width:416px" data-scope><div class="dr-h"><span class="badge">▣</span> 编辑字段：状态<div class="spacer"></div><span class="mut">?</span><span style="font-size:18px">×</span></div><div class="dr-b">'
+    + '<div class="fld"><span class="lb">字段类型<i class="n">1</i></span><div class="inp w" style="justify-content:space-between;margin-bottom:6px"><span><span class="badge">▣</span> 单选</span><span class="mut">⌄</span></div>'
+    + '<div class="dd" style="position:static;box-shadow:none;padding:8px"><div class="inp w ph" style="margin-bottom:8px">⌕ 搜索类型</div><div class="types">' + types + '</div></div></div>'
+    + '<label class="fld" style="margin-top:12px"><span class="lb">字段名<i class="n">2</i></span><div class="inp w">状态</div></label>'
+    + '<label class="fld"><span class="lb">字段描述</span><div class="inp w ph">可选，填写时显示在字段下方</div></label>'
+    + '<div class="hr"></div><span class="lb" style="display:block;margin-bottom:6px">配置<i class="n">3</i></span>'
+    + '<div class="tabs" style="padding:0;margin-bottom:10px"><a data-tab="opt" class="on">单选选项</a><a data-tab="formula">公式</a><a data-tab="rollup">关联 / 查找 / 汇总</a></div>'
+    + '<div data-pane="opt"><div class="fieldlist">' + opts + '</div><a class="btn" style="width:100%;justify-content:center">＋ 添加选项</a><div class="row" style="margin-top:12px"><span class="mut grow">默认值</span><span class="sel2">待办 ⌄</span></div><div class="row" style="margin-top:8px"><span class="mut grow">选项顺序</span><span class="seg"><a class="on">手动</a><a>按名称</a></span></div></div>'
+    + '<div data-pane="formula" hidden><div class="inp" style="display:block;width:100%;min-height:72px;padding:6px 8px;font-family:ui-monospace,monospace">IF({已完成} = TRUE, 1, 0)</div>'
+    + '<div class="row" style="margin:8px 0;flex-wrap:wrap;gap:4px"><span class="mut">插入字段：</span><span class="badge">已完成</span><span class="badge">截止日期</span><span class="badge">状态</span><span class="badge">优先级</span></div>'
+    + '<div class="card" style="padding:8px"><div class="mut" style="margin-bottom:6px">函数 · 逻辑</div><div class="row" style="flex-wrap:wrap;gap:4px"><span class="badge blue">IF</span><span class="badge blue">AND</span><span class="badge blue">OR</span><span class="badge blue">NOT</span><span class="badge blue">ISBLANK</span><span class="badge blue">TODAY</span><span class="badge blue">DATEDIF</span><span class="badge">SUM</span><span class="badge">COUNTIF</span></div></div>'
+    + '<div class="card" style="padding:8px;margin-top:8px;background:var(--panel-2)"><div class="mut" style="margin-bottom:4px">结果预览（前 2 条）</div><div class="row" style="justify-content:space-between"><span>换厨房水龙头</span><b>0</b></div><div class="row" style="justify-content:space-between"><span>年度保险续费</span><b>1</b></div></div>'
+    + '<div class="badge err" style="margin-top:8px">FORMULA_CYCLE · 「剩余预算」→「已用」→「剩余预算」</div></div>'
+    + '<div data-pane="rollup" hidden>'
+    + '<label class="fld"><span class="lb">关联字段</span><div class="inp w">所属项目</div></label><label class="fld"><span class="lb">目标表</span><div class="inp w" style="color:var(--text-3)">项目（自动带出）</div></label>'
+    + '<div class="seg" style="margin-bottom:12px"><a data-tab="lookup" class="on">查找</a><a data-tab="agg">汇总</a><a data-tab="cond">条件汇总</a></div>'
+    + '<div data-pane="lookup"><label class="fld"><span class="lb">目标字段（显示为「同源」）</span><div class="inp w">项目名称</div></label><div class="mut">不存值，随源字段变化；源字段被删时本字段变为空并标红。</div></div>'
+    + '<div data-pane="agg" hidden><div class="row"><span class="sel2 grow" style="justify-content:space-between">count ⌄</span></div><div class="mut" style="margin-top:8px">count 不需要字段；sum / avg / min / max 需要再选一个数值字段。</div></div>'
+    + '<div data-pane="cond" hidden><div class="row" style="margin-bottom:6px"><span class="sel2 grow" style="justify-content:space-between">sum ⌄</span><span class="sel2 grow" style="justify-content:space-between">金额 ⌄</span></div><div class="cond"><div class="row"><span class="sel2 grow" style="justify-content:space-between">类型 ⌄</span><span class="sel2 grow" style="justify-content:space-between">等于 ⌄</span><div class="inp grow ph">支出</div></div><div class="cond" style="background:#fff"><div class="row"><span class="sel2 grow" style="justify-content:space-between">账户 ⌄</span><span class="sel2 grow" style="justify-content:space-between">等于 <b style="color:var(--primary)">当前行.</b>⌄</span><div class="inp grow" style="border-color:var(--primary)">当前行 · 账户</div></div></div></div><div class="mut">条件值可取<b>当前行字段</b> —— 这样「账户余额 = 开户余额 + Σ(收入 − 支出，且账户 = 本行账户)」就能搭出来。</div></div>'
+    + '</div></div><div class="dr-f"><a class="btn">取消</a><a class="btn pri">保存<i class="n">4</i></a></div></div>';
+  main.innerHTML = W.viewtabs('grid') + W.toolbar({}) + '<div class="body">' + W.grid({}) + '</div>' + W.status('编辑字段时网格只读')
+    + '<div class="mask" style="align-items:stretch;justify-content:flex-end;background:rgba(15,20,30,.12);padding:0">' + drawer + '</div>';
+})();
+</script>
+</body></html>

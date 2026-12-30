@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>p03 · 表与视图</title><link rel="stylesheet" href="wire.css"><script src="wire.js"></script></head>
+<body>
+<div class="wrap"><div class="frame" data-scope></div>
+<aside class="notes">
+  <h1>p03 表与视图</h1><div class="sub"><span class="tag p0">P0</span><span class="tag route">/:baseId/:tableId/:viewId</span></div>
+  <p>整个产品的主页面。<b>点上面「网格 / 看板 / 画册 / 日历 / 甘特 / 表单」切换</b>，说明随之切换。六种视图共用同一份记录与同一套筛选 / 排序 / 分组配置（各视图独立保存）。</p>
+
+  <section data-notes="grid">
+    <h3>网格 · 关键交互</h3>
+    <ol>
+      <li><i class="n">1</i> 字段：显隐 / 拖动排序 / 列宽（拖列右边）/ 冻结列（拖冻结线，最多占宽 3/4）。见 p06。</li>
+      <li><i class="n">2</i> 筛选：AND / OR 嵌套最多 5 层，最多 50 条；相对日期「到期前 3 天」在查询时刻求值。见 p06。</li>
+      <li><i class="n">3</i> 分组最多 5 层；组头可折叠、可隐藏空组；分组行高 40px。</li>
+      <li><i class="n">4</i> 排序：多键；有排序时禁止手动拖行并提示。</li>
+      <li><i class="n">5</i> 行色：一组 OR 条件 → 颜色，作用范围「整行 / 指定列」。</li>
+      <li>编辑：<b>双击进编辑</b>（选择 / 复选 / 成员 / 关联单击即进）；Enter 下移、Tab 右移、Tab 在末格 = 新增行；方向键移格；Shift+方向扩选；Space 展开记录；Esc 撤回；Delete 清空；直接打字进编辑。</li>
+      <li>列头 32px、行高 36 / 56 / 88 三档、行号列 80px（含勾选框，批量选上限 100 行）。底部汇总条 Σ：每列可配 count / sum / avg 等。</li>
+      <li>新增行若被当前筛选隐藏 → 底部黄条提示（说明书 §2.3）。</li>
+    </ol>
+    <h3>接口</h3><p><code>GET /views/:viewId/records?filter&sort&group&cursor</code>（游标分页，50 条/批）· <code>PATCH /records/:id</code>（带 version，冲突 412）· <code>GET /views/:viewId/aggregate</code></p>
+  </section>
+
+  <section data-notes="kanban" hidden>
+    <h3>看板 · 关键交互</h3>
+    <ol>
+      <li>分组字段：单选 / 多选 / 成员 / 复选框 / 关联；每个选项一列，空值归「未分组」且排最后。</li>
+      <li>拖卡片换列 = 改分组字段；多选分组时一张卡可出现在多列，改一处同步。</li>
+      <li>列头：组名 + 计数 + 「＋」列内新建（预填分组值）；卡片字段精简（默认主字段 + 3 个）。</li>
+      <li>封面字段（附件第一张）；堆叠汇总（列内某字段 sum）。</li>
+    </ol>
+    <h3>接口</h3><p><code>GET /views/:viewId/kanban</code>（一次返回所有组的记录，上限 1000/组）</p>
+  </section>
+
+  <section data-notes="gallery" hidden>
+    <h3>画册 · 关键交互</h3>
+    <ol>
+      <li>封面从同表附件字段选；无图片时显示占位，图片可单独打开预览。</li>
+      <li>卡片显示字段可多选；每张卡支持点击、Enter 或 Space 打开记录抽屉。</li>
+      <li>沿用视图筛选 / 排序与记录游标分页；可直接新建、导入和导出记录。</li>
+    </ol>
+    <h3>接口</h3><p><code>POST /views/:viewId/records/search</code>（游标分页）· <code>PATCH /views/:viewId</code>（封面与卡片字段）</p>
+  </section>
+
+  <section data-notes="calendar" hidden>
+    <h3>日历 · 关键交互</h3>
+    <ol>
+      <li>月 / 周切换；周默认 Mon–Sun；可加「显示周末」开关。</li>
+      <li>事件颜色跟「行色」规则；已完成事件灰掉。</li>
+      <li>拖拽事件改日期（跨月拖 = 改起止）；点空白格 = 新建并预填日期。</li>
+      <li>一天超过 4 条折成「+N」；点击展开当日列表。</li>
+    </ol>
+    <h3>接口</h3><p><code>GET /views/:viewId/calendar?from=2026-12-01&to=2026-12-31</code>（只取区间内的起止记录）</p>
+  </section>
+
+  <section data-notes="gantt" hidden>
+    <h3>甘特 · 关键交互</h3>
+    <ol>
+      <li>开始 / 结束字段共用「日期区间」取数层（说明书 §2.2 规则 8）；只有日期字段时结束 = 开始。</li>
+      <li>依赖：从条右端拖到另一条 = FS 依赖；点连线可改类型 / 删除；<b>有环拒绝</b>（提示依赖成环）。</li>
+      <li>拖整条 = 平移；拖两端 = 改期；按日 / 周 / 月缩放；「是否含周末」影响工作日计算。</li>
+      <li>左表就是网格列的子集（字段显隐跟随网格视图的配置）。</li>
+    </ol>
+    <h3>接口</h3><p><code>GET /views/:viewId/gantt</code> · <code>POST /records/:id/dependencies</code></p>
+  </section>
+
+  <section data-notes="form" hidden>
+    <h3>表单编辑态 · 关键交互</h3>
+    <ol>
+      <li>左预览右配置；点预览里的字段 → 右侧切到该字段设置。字段拖动排序。</li>
+      <li>三个 tab：<b>字段</b>（显隐 / 必填 / 说明）、<b>样式</b>（标题 / 描述 / 封面 / logo）、<b>提交后</b>（成功文案 / 跳转 / 再填一份 / 邮件通知 / 开放与截止时间）。</li>
+      <li>「复制公开链接」→ p04；「预览表单」新标签打开。</li>
+      <li>提交写入的永远是<b>这张表</b>；隐藏字段不提交；必填校验在服务端再做一次。</li>
+    </ol>
+    <h3>接口</h3><p><code>PATCH /views/:viewId</code>（form 配置）· <code>POST /views/:viewId/share</code></p>
+  </section>
+
+  <div class="nav"><a href="p02-home.html">← p02</a><a href="p04-form-public.html">p04 公开表单 →</a></div>
+</aside></div>
+<script>
+(function () {
+  var main = W.shell({ rail: 'base', table: 't3' });
+  main.innerHTML = W.viewtabs('grid')
+    + '<div data-pane="grid">' + W.toolbar({}) + '<div class="body">' + W.grid({ sel: 1, edit: [2, 2] }) + '</div>' + W.status('12 条记录 · 已选中 1 条 · 筛选 2 · 排序 1') + '</div>'
+    + '<div data-pane="kanban" hidden>' + W.toolbar({ extra: '<a class="tbtn on">分组：状态 ⌄</a><a class="tbtn">封面：无 ⌄</a>' }) + '<div class="body">' + W.kanban() + '</div>' + W.status('按「状态」分 3 组 · 拖拽卡片换组即改字段 · 橙线卡片为拖拽中') + '</div>'
+    + '<div data-pane="gallery" hidden>' + W.toolbar({ extra: '<a class="tbtn on">封面：照片 ⌄</a><a class="tbtn">卡片字段：备注 ⌄</a>' }) + '<div class="body" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;padding:16px;align-content:start">' + ['海边', '山间', '露营'].map(function (title, i) { return '<article style="border:1px solid #d9d9d9;border-radius:12px;overflow:hidden;background:white"><div style="height:150px;background:linear-gradient(135deg,#dbeafe,#fef3c7);display:grid;place-items:center;color:#75839a;font-size:32px">▧</div><div style="padding:12px"><b>' + title + '</b><p style="margin:8px 0 0;color:#64748b">旅行照片 ' + (i + 1) + '</p></div></article>'; }).join('') + '</div>' + W.status('3 条记录 · 点卡片打开记录 · 图片预览与卡片操作分开') + '</div>'
+    + '<div data-pane="calendar" hidden>' + W.toolbar({ extra: '<a class="tbtn on">日期：截止日期 ⌄</a><span class="seg"><a class="on">月</a><a>周</a></span>' }) + '<div class="body">' + W.calendar() + '</div>' + W.status('2026 年 12 月 · 12 个事件 · 拖拽事件改日期 · 点空白格新建') + '</div>'
+    + '<div data-pane="gantt" hidden>' + W.toolbar({ extra: '<a class="tbtn on">开始：开始日期 ⌄</a><a class="tbtn on">结束：截止日期 ⌄</a><a class="tbtn">依赖 FS ⌄</a>' }) + '<div class="body">' + W.gantt() + '</div>' + W.status('拖条改期 · 从条右端拖到另一条 = 建立依赖 · 橙色折线为依赖') + '</div>'
+    + '<div data-pane="form" hidden>' + '<div class="tbar"><a class="tbtn on">字段 ⌄</a><a class="tbtn">样式 ⌄</a><a class="tbtn">提交后 ⌄</a><a class="tbtn">预览</a><div class="spacer"></div><a class="btn">复制公开链接</a><a class="btn pri">预览表单</a></div><div class="body" style="display:flex;flex-direction:column">' + W.formBuilder() + '</div></div>';
+})();
+</script>
+</body></html>

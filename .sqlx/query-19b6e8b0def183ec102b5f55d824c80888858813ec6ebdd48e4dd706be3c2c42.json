@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO mt_meta.app_user (id, name) VALUES ($1, 'owner') ON CONFLICT (id) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "19b6e8b0def183ec102b5f55d824c80888858813ec6ebdd48e4dd706be3c2c42"
+}

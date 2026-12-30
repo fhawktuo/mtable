@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>p04 · 公开表单</title><link rel="stylesheet" href="wire.css"><script src="wire.js"></script></head>
+<body>
+<div class="wrap"><div class="frame"><div style="display:flex;gap:40px;align-items:flex-start;justify-content:center;padding:28px;background:var(--bg);min-height:100%">
+  <div style="width:640px;flex:none;position:relative" id="pf"></div>
+  <div style="width:640px;flex:none"><div class="formwrap" style="padding:0"><div class="formcard"><div class="formcover" style="height:60px"></div><div class="formbody" style="text-align:center;padding:40px">
+    <div style="width:56px;height:56px;border-radius:28px;background:#E6F4EA;color:#137333;font-size:30px;line-height:56px;margin:0 auto 14px">✓</div>
+    <h2 style="margin:0 0 6px">已收到！</h2><div class="mut" style="margin-bottom:18px">这是「提交后 → 成功文案」，可自定义。</div>
+    <div class="row" style="justify-content:center"><a class="btn">再填一份<i class="n">4</i></a><a class="btn pri">返回首页<i class="n">5</i></a></div>
+  </div></div></div></div>
+</div>
+<aside class="notes">
+  <h1>p04 公开表单（填写态）</h1><div class="sub"><span class="tag p0">P0</span><span class="tag route">/f/:token</span></div>
+  <p>表单是手机端最顺的录入方式，也是「家人不用注册也能往表里加东西」的唯一通道。<b>没有产品外壳</b>（无 rail、无侧栏），只有一张卡片居中，最大宽 640px。</p>
+  <h3>关键交互</h3>
+  <ol>
+    <li><i class="n">1</i> 必填星号 + 字段说明（help 文案来自表单编辑态）。字段顺序 = 表单编辑态里的顺序，隐藏字段不出现。</li>
+    <li><i class="n">2</i> 提交：<b>服务端再校验一次必填与类型</b>；写入 <code>records</code> 且 <code>created_by = anonymous</code>，另存 <code>form_submission</code>（来源 IP / UA / 提交人邮箱如果开了「收邮箱」）。</li>
+    <li><i class="n">3</i> 免登录。可选：<b>访问密码</b>、<b>开放 / 截止时间</b>（过期显示「表单已关闭」<code>FORM_CLOSED</code>）、<b>限制每人一份</b>（按邮箱去重）。</li>
+    <li><i class="n">4</i> 「再填一份」出现与否由「是否允许再填」决定；开了就走空表单，<b>不保留</b>上次的值。</li>
+    <li><i class="n">5</i> 「跳转」可配外部 URL 或站内某视图（<code>redirect_url</code> + <code>redirect_after_secs</code> 倒计时）。</li>
+    <li>提交触发 <b>表单提交触发器</b>（p11），带提交来源信息。</li>
+    <li>右图是提交成功态；表单页在 375px 下首屏可见提交按钮（说明书 §5 移动端验收）。</li>
+  </ol>
+  <h3>接口</h3><p><code>GET /api/v1/public/forms/:token</code>（表单定义，不含隐藏字段）· <code>GET /api/v1/public/forms/:token/link-candidates</code>（表单中的关联候选）· <code>POST /api/v1/public/forms/:token/submit</code></p>
+  <h3>错误码</h3><p><code>FORM_CLOSED</code> · <code>FORM_RESTRICTED</code>（要密码 / 要邮箱）· <code>REQUIRED_NULL_VALUES</code></p>
+
+  <div class="nav"><a href="p03-views.html">← p03</a><a href="p05-field.html">p05 字段配置 →</a></div>
+</aside></div>
+<script>document.getElementById('pf').innerHTML = W.formPublic();</script>
+</body></html>

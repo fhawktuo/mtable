@@ -1,0 +1,70 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, base_id, name, description, primary_field_id, auto_number_seq, position, created_at, updated_at\n         FROM mt_meta.table_def WHERE base_id = $1 AND deleted_at IS NULL\n         ORDER BY position ASC, id ASC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "base_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "description",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "primary_field_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 5,
+        "name": "auto_number_seq",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 6,
+        "name": "position",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 7,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 8,
+        "name": "updated_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "d4189e56c72bfb2d2799dbd85b8301bfc2ee83df6eda0d34b01f5589939fdc9c"
+}

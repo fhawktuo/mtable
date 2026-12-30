@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>p11 · 自动化编辑器</title><link rel="stylesheet" href="wire.css"><script src="wire.js"></script></head>
+<body>
+<div class="wrap"><div class="frame" data-scope></div>
+<aside class="notes">
+  <h1>p11 自动化编辑器</h1><div class="sub"><span class="tag p0">P0</span><span class="tag route">/:baseId/automations/:id/edit</span></div>
+  <p>照 Teable 的形态：<b>一张竖排的卡片链</b>（触发器在上、步骤往下），点哪张卡右边就配置哪一步。<b>没有画布、没有连线</b>——「引用上一步的输出」用路径，不用画线。</p>
+  <h3>关键交互</h3>
+  <ol>
+    <li><i class="n">1</i> <b>草稿 / 发布分离</b>：改配置先存草稿，线上继续跑旧版本；点「发布」才生效。顶部黄条提示未发布改动。启停开关是即时的，不走发布。</li>
+    <li><i class="n">2</i> 步骤卡：序号 + 类型图标 + 一句话摘要 + 输出变量名。可拖动排序（循环内的子步骤只能在循环内排）。</li>
+    <li><i class="n">3</i> 右侧配置面板：「插入变量」从<b>变量树</b>里点选（触发器上下文 / <code>steps.1.tasks[]</code> / <code>item.字段</code>），路径形如 <code>steps.1.tasks[i].负责人</code>。循环内的步骤自动多出一层 <code>item</code>。</li>
+    <li><i class="n">4</i> 「试运行」：用现有数据跑一遍，右侧显示每步的<b>命中数与耗时</b>，不真的发通知（干跑）。</li>
+    <li>「运行日志」→ p12。</li>
+  </ol>
+  <h3>九种动作（P0）</h3>
+  <p>更新记录 · 创建记录 · 查询记录（输出数组，可被循环）· 发送通知（站内 / 邮件；IM 机器人 P1）· HTTP 请求 · 条件判断（if / else 分支）· 循环 · 出站 Webhook · 延时（等待 N 分钟 / 到某个时间）</p>
+  <h3>执行语义（说明书 §2.11）</h3>
+  <ul>
+    <li>异步：触发与执行分离，写事务内只落事件（outbox），入队到执行 &lt; 2s。</li>
+    <li>at-least-once + 幂等键；失败重试 3 次（指数退避）后标失败，<b>整链不自动重跑</b>。</li>
+    <li><b>禁链</b>：自动化写入的记录不再触发别的自动化；显式「运行自动化」动作最多 3 层（<code>AUTOMATION_DEPTH_EXCEEDED</code>）。</li>
+    <li>以<b>创建者权限</b>执行，每次执行重新判权；创建者被移出 Base → 自动化自动停用。</li>
+    <li>配额：单 Base 每分钟 60 次；日志保留 30 天。</li>
+  </ul>
+  <h3>接口</h3><p><code>PUT /automations/:id/draft</code> · <code>POST /automations/:id/publish</code> · <code>POST /automations/:id/test</code>（dry-run）</p>
+  <div class="nav"><a href="p10-automation.html">← p10</a><a href="p12-automation-runs.html">p12 运行日志 →</a></div>
+</aside></div>
+<script>
+(function () {
+  var s1 = '<div class="step trigger"><div class="sic" style="background:var(--orange)">⏰</div><div class="st">触发器 · 定时提醒<span class="badge">每天 08:00</span></div><div class="sd">表 <code>任务</code> · 日期字段 <code>截止日期</code> · <b>到期前 3 天</b><br><span class="mut">相对日期触发器是 P0 独有项：Teable / NocoDB 都只能用「定时 + 日期区间筛」凑。每条记录只触发一次。</span></div></div>';
+  var s2 = '<div class="step"><div class="sic" style="background:var(--blue)">⌕</div><div class="st">1 · 查询记录<span class="badge blue">输出 → tasks</span></div><div class="sd">表 <code>任务</code> · 条件 <code>状态 ≠ 已完成</code> 且 <code>截止日期 = 今天 + 3 天</code> · 最多 100 条</div></div>';
+  var s21 = '<div class="step on"><div class="sic" style="background:var(--cyan)">✉</div><div class="st">2.1 · 发送通知<span class="badge blue">对 item</span></div><div class="sd">站内 + 邮件 → <code>item.负责人</code> · 「{{item.任务}}」3 天后到期</div></div>';
+  var s22 = '<div class="step"><div class="sic" style="background:var(--green)">✎</div><div class="st">2.2 · 更新记录</div><div class="sd">记录 <code>item</code> → <code>已提醒 = 今天</code>（防重复提醒）</div></div>';
+  var s3 = '<div class="step loop"><div class="sic" style="background:var(--purple)">↻</div><div class="st">2 · 循环<span class="badge purple">tasks 的每一项 → item</span></div><div class="sd">最多 100 次 · 某一项失败 → 整个循环停下，不继续后面的项</div><div class="sub">' + s21 + s22 + '</div></div>';
+  var s4 = '<div class="step"><div class="sic" style="background:var(--gray)">⤳</div><div class="st">3 · 发送 Webhook<span class="badge">可选</span></div><div class="sd">POST <code>https://home.example.com/notify</code> · HMAC 签名 · 3 次指数退避</div></div>';
+  var CANVAS = s1 + s2 + s3 + s4 + '<div style="border:1.5px dashed var(--border-2);border-radius:10px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--text-2);gap:6px">＋ 添加步骤</div>';
+
+  var main = W.shell({ rail: 'base', auto: 'a1' });
+  var conf = function (lb, inner) { return '<label class="fld"><span class="lb">' + lb + '</span>' + inner + '</label>'; };
+  var vars = '<div class="card" style="padding:10px;background:var(--panel-2)"><div class="mut" style="margin-bottom:6px">变量树 · 点选插入<i class="n">3</i></div><div class="row" style="flex-wrap:wrap;gap:4px"><span class="badge">触发器 (定时 · 无数据)</span><span class="badge blue">steps.1.tasks[]</span><span class="badge purple">item.任务</span><span class="badge purple">item.负责人</span><span class="badge purple">item.截止日期</span><span class="badge purple">item.状态</span></div></div>';
+  var panel = '<div class="wconf"><div class="dr-h"><span class="badge" style="background:var(--cyan);color:#fff">✉</span> 2.1 · 发送通知</div><div class="dr-b">'
+    + conf('渠道', '<div class="row" style="gap:14px"><label class="row" style="gap:5px"><span class="switch on"></span>站内消息</label><label class="row" style="gap:5px"><span class="switch on"></span>邮件</label><label class="row" style="gap:5px"><span class="switch"></span><span class="mut">IM 机器人 <span class="badge">P1</span></span></label></div>')
+    + conf('收件人', '<div class="inp w" style="font-family:ui-monospace,monospace"><span class="badge purple">item.负责人</span> <span class="mut">+ 阿明（固定）</span></div>')
+    + conf('标题模板', '<div class="inp w">「<span class="badge purple">item.任务</span>」3 天后到期</div>')
+    + conf('正文模板', '<div class="inp" style="display:block;width:100%;min-height:60px">任务「<span class="badge purple">item.任务</span>」将于 <span class="badge purple">item.截止日期</span> 到期，负责人是 <span class="badge purple">item.负责人</span>。</div>')
+    + conf('失败时', '<div class="seg"><a class="on">停下</a><a>跳过继续</a></div>')
+    + '<div class="hr"></div>' + vars + '</div>'
+    + '<div class="dr-f"><a class="btn txt danger">删除步骤</a><div class="spacer"></div><a class="btn">测试此步</a></div></div>';
+  main.innerHTML = '<div class="topbar"><a class="mut">← 自动化</a><div class="inp" style="font-weight:600;min-width:200px">到期前 3 天提醒</div><span class="badge warn">草稿已修改</span><span class="badge">线上 v3</span><div class="spacer"></div><span class="mut">启用</span><span class="switch on"></span><a class="btn">试运行<i class="n">4</i></a><a class="btn">运行日志</a><a class="btn pri">发布<i class="n">1</i></a></div>'
+    + '<div class="draft">有未发布的改动：线上仍在运行 v3。点「发布」后新触发才用新配置；正在跑的不受影响。</div>'
+    + '<div style="display:flex;flex:1;min-height:0"><div class="body" style="background:var(--bg)"><div style="max-width:720px;margin:0 auto;padding:20px"><div class="mut" style="margin-bottom:10px">步骤卡从上到下顺序执行 · 点卡片在右侧配置<i class="n">2</i></div>' + CANVAS + '</div></div>' + panel + '</div>';
+})();
+</script>
+</body></html>

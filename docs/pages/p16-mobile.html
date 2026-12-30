@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>p16 · 移动端</title><link rel="stylesheet" href="wire.css"><script src="wire.js"></script></head>
+<body>
+<div class="wrap"><div class="frame" style="border-right:none"></div>
+<aside class="notes">
+  <h1>p16 移动端（375px）</h1><div class="sub"><span class="tag p0">P0 响应式 Web · 不做原生 App</span></div>
+  <p>记账和看任务大概率发生在手机上（§2.13）。四屏：<b>① Base 列表 ② 网格退化成卡片列表 ③ 表单 ④ 仪表盘单列</b>。</p>
+  <h3>规则</h3>
+  <ol>
+    <li><i class="n">1</i> 网格在 &lt; 768px <b>不横向滚动</b>，退化成卡片：主字段 + 3 个字段 + 头像；点卡片 = 底部抽屉（p07 的移动形态）。</li>
+    <li><i class="n">2</i> 底部固定「＋」直达默认表单 / 默认表新增；查看器 / 只读角色看不到。</li>
+    <li><i class="n">3</i> 表单在手机上<b>首屏可见提交按钮</b>（吸底），不需要滚到底。</li>
+    <li><i class="n">4</i> 仪表盘单列堆叠；指标卡两列。看板在窄屏 = 单列 + 顶部分组切换。</li>
+    <li>PWA（添加到主屏 / 离线壳）P1。</li>
+  </ol>
+  <h3>验收（说明书 §5）</h3><p>375px 宽度下所有 P0 视图可用；触控目标 ≥ 44px。</p>
+  <div class="nav"><a href="p15-base-settings.html">← p15</a><a href="index.html">页面清单 →</a></div>
+</aside></div>
+<script>
+(function () {
+  var ST = { '待办': '#8F959E', '进行中': '#1456F0', '已完成': '#18A058' };
+  var chip = function (v, c) { return '<span class="chip" style="color:' + c + ';background:' + c + '1A;height:20px"><i></i>' + v + '</span>'; };
+  var cards = [['换厨房水龙头', '进行中', '明', '12-14', '高'], ['交物业费', '待办', '明', '12-20', '高'], ['妈妈体检预约', '待办', '红', '12-18', '中'], ['年度保险续费', '已完成', '红', '12-03', '高'], ['周末大扫除', '待办', '红', '12-13', '低'], ['电动车保养', '进行中', '明', '12-16', '中'], ['孩子家长会', '待办', '红', '12-19', '高']].map(function (t) { return '<div class="mcard"><div class="t">' + t[0] + '</div><div class="m">' + chip(t[1], ST[t[1]]) + '<span class="avt" style="background:' + (t[2] === '明' ? '#E37318' : '#7B61FF') + '">' + t[2] + '</span><span>▤ ' + t[3] + '</span><span class="spacer"></span>' + chip(t[4], t[4] === '高' ? '#D93026' : t[4] === '中' ? '#E6A23C' : '#8F959E') + '</div></div>'; }).join('');
+  var nav = function (on) { return ['⌂ 首页', '▦ 表', '▤ 仪表盘', '◔ 我的'].map(function (n, i) { return '<a class="' + (on === i ? 'on' : '') + '"><span style="font-size:16px">' + n[0] + '</span>' + n.slice(2) + '</a>'; }).join(''); };
+  var metric = function (t, v, d, down) { return '<div class="mcard" style="margin:6px 6px"><div class="mut">' + t + '</div><div style="font-size:22px;font-weight:600;margin-top:2px">' + v + '</div><div class="mut" style="color:' + (down ? 'var(--red)' : 'var(--green)') + ';font-size:11px">' + d + '</div></div>'; };
+  var p1 = '<div class="pstatus"><span>9:41</span><span>●●● ⌔ ▮</span></div><div class="ptitle">我的工作区 <span class="mut">⌄</span><div class="spacer"></div><span class="mut">🔔</span></div><div class="pbody"><div class="inp ph" style="margin:10px">⌕ 搜索</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 10px">' + [['家庭经营', '#1456F0', '5 张表'], ['项目追踪', '#18A058', '3 张表'], ['保险与缴费', '#E37318', '2 张表'], ['读书清单', '#7B61FF', '1 张表']].map(function (b) { return '<div class="mcard" style="margin:0"><div class="bi" style="width:32px;height:32px;border-radius:8px;background:' + b[1] + ';color:#fff;font:700 14px/32px sans-serif;text-align:center">' + b[0][0] + '</div><div class="t" style="margin-top:8px">' + b[0] + '</div><div class="m">' + b[2] + '</div></div>'; }).join('') + '</div></div><div class="pnav">' + nav(0) + '</div><div class="fab">＋</div>';
+  var p2 = '<div class="pstatus"><span>9:41</span><span>●●● ⌔ ▮</span></div><div class="ptitle">任务 <span class="mut">⌄</span><div class="spacer"></div><span class="mut">⌕</span><span class="mut">⋯</span></div><div class="ptab"><a class="on">▦ 网格</a><a>▥ 看板</a><a>▣ 日历</a><a>▤ 甘特</a></div><div class="pbody"><div class="row" style="padding:8px 10px;gap:6px"><span class="chip" style="background:var(--primary-weak);color:var(--primary);height:24px">⏳ 筛选 2 ×</span><span class="chip" style="background:var(--bg);height:24px">↕ 截止日期 ↑</span><span class="spacer"></span><span class="mut">12 条</span></div>' + cards + '<div class="mut" style="text-align:center;padding:10px">下拉加载更多 · 50 条/批</div></div><div class="pnav">' + nav(1) + '</div><div class="fab">＋</div>';
+  var p3 = '<div class="pstatus"><span>9:41</span><span>●●● ⌔ ▮</span></div><div class="ptitle">新增任务 <div class="spacer"></div><span class="mut">×</span></div><div class="pbody" style="padding:12px 14px"><div class="mut" style="margin-bottom:12px">家庭事务 · 每周五整理一次</div><div class="q"><div class="ql">任务名称<b>*</b></div><div class="inp w big ph">请输入</div><div class="qh">一句话说清要做什么</div></div><div class="q"><div class="ql">负责人</div><div class="inp w big ph">请选择成员 <span class="spacer"></span>⌄</div></div><div class="q"><div class="ql">截止日期</div><div class="inp w big ph">请选择日期 <span class="spacer"></span>▣</div></div><div class="q"><div class="ql">备注</div><div class="inp ph" style="min-height:60px">请输入</div></div></div><div class="pnav" style="height:64px;padding:10px 14px"><a class="btn pri" style="flex:1;justify-content:center;height:44px">提交<i class="n">3</i></a></div>';
+  var p4 = '<div class="pstatus"><span>9:41</span><span>●●● ⌔ ▮</span></div><div class="ptitle">家庭看板 <span class="badge">仪表盘</span><div class="spacer"></div><span class="mut">⟳ 1 分钟前</span></div><div class="pbody"><div style="display:grid;grid-template-columns:1fr 1fr">' + metric('本月支出', '¥12,340', '▲ 8.2% vs 上月', 1) + metric('本月收入', '¥28,000', '▲ 3.1%', 0) + metric('本月结余', '¥15,660', '▼ 4.0%', 1) + metric('未完成任务', '7', '/ 12 条', 0) + '</div><div class="mcard" style="height:150px;margin:6px"><div class="mut">按类别看月度支出</div><div style="height:110px">' + W.bars(['房贷', '餐饮', '交通', '教育', '医疗', '水电'], [5200, 3400, 1200, 1600, 800, 1140]) + '</div></div><div class="mcard" style="height:150px;margin:6px"><div class="mut">近 12 个月结余趋势</div><div style="height:110px">' + W.line([9.2, 6.1, 11.4, 4.8, 8.3, 2.9, 12.6, 9.8, 14.1, 11.2, 16.3, 15.7], ['1月', '', '5月', '', '9月', '12月']) + '</div></div></div><div class="pnav">' + nav(2) + '</div>';
+  document.querySelector('.frame').innerHTML = '<div class="phones" style="height:100%;zoom:.8">' + [[p1, '① Base 列表', '卡片两列 · 底部 ＋'], [p2, '② 网格 → 卡片列表', '筛选 chip · 点卡片开底部抽屉'], [p3, '③ 表单', '提交按钮吸底 · 首屏可见'], [p4, '④ 仪表盘单列', '指标卡两列 · 图表堆叠']].map(function (s) { return '<div class="slot" style="padding-bottom:0"><div class="phone">' + s[0] + '</div><div class="cap">' + s[1] + '<span>' + s[2] + '</span></div></div>'; }).join('') + '</div>';
+})();
+</script>
+</body></html>

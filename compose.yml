@@ -1,0 +1,95 @@
+# docker compose up -d --build   → http://127.0.0.1:8180/readyz
+# MT_HTTP_PORT 指定宿主机的地址和端口。保留旧配置中纯端口号的 Docker 发布行为。
+# 变量从同目录 .env 读（模板见 .env.example）；POSTGRES_PASSWORD 只在首次建库时生效。
+
+# 两个服务的容器日志都用 json-file 轮转（单个文件 20m，最多 5 份 = 每服务 100m 上限）；app 的每一行本身就是一个 JSON（MT_LOG_FORMAT=json）
+x-logging: &app_logging
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "5"
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: mtable
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mtable}
+      POSTGRES_DB: mtable
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # 仅绑定回环地址，供宿主机上的 cargo test / psql 直连；不需要可删掉。
+    ports:
+      - "127.0.0.1:55432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mtable -d mtable"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    # PG 自己的日志也限额，否则慢查询日志能把宿主机磁盘吃满；慢 SQL 靠这两项看（docs/部署.md「日志」）
+    command: ["postgres", "-c", "log_min_duration_statement=500ms", "-c", "log_line_prefix=%m [%p] %a "]
+    logging: *app_logging
+
+  app:
+    build:
+      context: .
+      args:
+        # 构建容器里没有 .git，版本号里的 git 哈希由这里传入；构建时执行
+        #   MT_GIT_HASH=$(git rev-parse --short=12 HEAD) docker compose up -d --build
+        MT_WITH_CHROMIUM: ${MT_WITH_CHROMIUM:-1}
+        MT_GIT_HASH: ${MT_GIT_HASH:-unknown}
+    image: mtable:dev
+    environment:
+      DATABASE_URL: postgres://mtable:${POSTGRES_PASSWORD:-mtable}@db:5432/mtable
+      MT_BIND: 0.0.0.0:8080
+      RUST_LOG: info,sqlx=warn
+      # 应用日志一行一个 JSON，docker compose logs app | jq 直接按字段筛（docs/部署.md「日志」）
+      MT_LOG_FORMAT: json
+      MT_MODEL_SECRET_KEY: ${MT_MODEL_SECRET_KEY:-}
+      # 未设置时不传空字符串，保留服务的路径探测和数据库内迁移密钥。
+      MT_REPORT_CHROME:
+      MT_REPORT_WEB_DIR:
+      MT_REPORT_ORIGIN:
+      MT_PUSH_PKCS8:
+      MT_PUSH_CONTACT:
+      MT_ARCHIVE_KEY:
+    ports:
+      - "${MT_HTTP_PORT:-127.0.0.1:8180}:8080"
+    # 文件存储（导入源文件 / 导出结果 / 附件）：不给卷的话容器一重建就全丢
+    volumes:
+      - storage:/data/storage
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *app_logging
+
+  # 本地开发用的 S3（MinIO 官方镜像已从 Docker Hub 下架，这是社区构建；钉死 tag）。
+  # docker compose --profile minio up -d minio → 控制台 http://127.0.0.1:9001（mtable / mtablesecret），桶要在控制台建，
+  # 或者直接给 cargo test 用（MT_TEST_S3_*，桶不存在它会自己建）。页面上「系统设置 → 存储」里 endpoint 填
+  # http://minio:9000（compose 里的 app）或 http://127.0.0.1:9000（宿主机上跑的实例）。
+  minio:
+    image: alpine/minio:RELEASE.2025-10-15T17-29-55Z
+    profiles: ["minio"]
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: mtable
+      MINIO_ROOT_PASSWORD: mtablesecret
+    # 审计锚点桶（docs/审计日志与防篡改方案.md §5.3）：要开 Object Lock，控制台建不了，用 mc——
+    #   mc alias set audit http://127.0.0.1:9000 mtable mtablesecret
+    #   mc mb --with-lock audit/mtable-audit
+    #   mc retention set --default "3650d" compliance audit/mtable-audit
+    #   mc admin adduser audit mtable-audit '<强密钥>'   # 只给这个桶的 Put / Get，不给 Delete（见 §5.3 的 policy）
+    # 然后「系统设置 → 审计」里主锚点填 http://minio:9000（app 容器）/ http://127.0.0.1:9000（宿主机）、桶 mtable-audit。
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - minio:/data
+    restart: unless-stopped
+    logging: *app_logging
+
+volumes:
+  pgdata:
+  storage:
+  minio:

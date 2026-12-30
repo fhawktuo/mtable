@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO mt_meta.workspace (id, name, slug) VALUES ($1, '我的空间', 'default')\n         ON CONFLICT (slug) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "561d3c58b64cb7ec45ae42869d7cc9e395d8107528d22838a6d3d495f55d4e44"
+}

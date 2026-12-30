@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE mt_meta.view_def SET deleted_at = $2, updated_at = $2\n         WHERE table_id = $1 AND deleted_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7668364a6251ccf451f76411fbce18820b7fc4891d550f9eeac4510ccb159aa1"
+}

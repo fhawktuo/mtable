@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>p13 · 成员与权限</title><link rel="stylesheet" href="wire.css"><script src="wire.js"></script></head>
+<body>
+<div class="wrap"><div class="frame" data-scope></div>
+<aside class="notes">
+  <h1>p13 成员与权限</h1><div class="sub"><span class="tag p0">P0</span><span class="tag route">/:baseId/settings/members</span></div>
+  <p>多人协作从 P0 就<b>全套在位</b>。照 NocoDB 的设置壳：左边设置菜单（常规 / 成员 / 自动化 / Webhook / 导入导出 / 回收站 / 危险区），右边内容。<b>细粒度权限（行级 / 字段级）P1</b>，但服务端校验钩子 P0 就有。</p>
+  <h3>关键交互</h3>
+  <ol>
+    <li><i class="n">1</i> 四个 Base 角色：<b>所有者 / 可编辑 / 可评论 / 只读</b>。一个成员一个角色（多角色取并集是 P1）。「默认角色」给工作区里没被单独分配的人，可设为拒绝访问（从导航里看不到这个 Base）。</li>
+    <li><i class="n">2</i> 邀请：输入邮箱 + 角色 → 发邮件；或生成<b>邀请链接</b>（7 天有效、可限次数）。已被邀请的显示「待接受」。</li>
+    <li><i class="n">3</i> 所有者至少保留一个；不能移除自己。</li>
+    <li><i class="n">4</i> 表级权限（P1）：对某张表单独设「无访问」；行级 = 可见记录「全部 / 满足筛选条件」；字段级 = 主字段必须可见。<b>P0 不做界面，但查询编译器已经带行谓词与字段掩码的参数位</b>（技术方案 D7）。</li>
+    <li>共享出来的视图 / 表单 / 仪表盘按<b>分享者</b>权限读取，不放大访问者的权限。</li>
+  </ol>
+  <h3>接口</h3><p><code>GET /bases/:id/members</code> · <code>POST /bases/:id/invites</code> · <code>PATCH /members/:id</code>（role）· <code>DELETE /members/:id</code></p>
+  <h3>错误码</h3><p><code>ADMIN_REQUIRED</code> · <code>LAST_OWNER</code></p>
+  <div class="nav"><a href="p12-automation-runs.html">← p12</a><a href="p14-share.html">p14 分享 →</a></div>
+</aside></div>
+<script>
+(function () {
+  var yn = function (v) { return v ? '<span style="color:#137333">✓</span>' : '<span class="mut">—</span>'; };
+  var main = W.settings({ on: 'members' });
+  var caps = [['改结构（表 / 字段 / 视图）', 1, 1, 0, 0], ['改数据', 1, 1, 0, 0], ['评论', 1, 1, 1, 0], ['分享', 1, 0, 0, 0], ['自动化 / 仪表盘', 1, 1, 0, 0], ['导出', 1, 1, 0, 0]];
+  var matrix = '<table class="ltable" style="table-layout:fixed;margin-top:6px"><tr><th>能力</th><th>所有者</th><th>可编辑</th><th>可评论</th><th>只读</th></tr>' + caps.map(function (c) { return '<tr><td>' + c[0] + '</td>' + c.slice(1).map(yn).join('') + '</tr>'; }).join('') + '</table>';
+  var members = [['阿明', '阿明', 'owner@example.com', '所有者', '现在', 1], ['小红', '红', 'hong@example.com', '可编辑', '10 分钟前', 0], ['老爸', '爸', 'dad@example.com', '只读', '昨天', 0], ['阿姨', '姨', 'yi@example.com', '可评论', '12-01', 0]].map(function (m) {
+    return '<tr><td><span class="row" style="gap:8px"><span class="avt" style="background:#7B61FF;width:26px;height:26px;line-height:26px">' + m[1] + '</span><b>' + m[0] + '</b>' + (m[5] ? '<span class="badge">这是你</span>' : '') + '</span></td><td class="mut">' + m[2] + '</td><td><span class="sel2">' + m[3] + (m[5] ? '' : ' ⌄') + '</span></td><td class="mut">' + m[4] + '</td><td class="mut">' + (m[5] ? '' : '⋯') + '</td></tr>';
+  }).join('');
+  main.innerHTML = '<div class="topbar"><span class="title">成员与权限</span><div class="spacer"></div><a class="btn pri">＋ 邀请成员<i class="n">2</i></a></div><div class="body" style="padding:20px 24px;max-width:980px">'
+    + '<h3 style="margin:0 0 8px">成员 <span class="mut">4 人 · 已分配角色</span><i class="n">1</i></h3><table class="ltable"><tr><th>成员</th><th>邮箱</th><th>Base 角色</th><th>最近活跃</th><th></th></tr>' + members
+    + '<tr><td><span class="row" style="gap:8px"><span class="avt" style="background:var(--text-3);width:26px;height:26px;line-height:26px">?</span><b>其他人</b></span></td><td class="mut">工作区里未分配的成员</td><td><span class="sel2">拒绝访问 ⌄</span></td><td class="mut">默认角色</td><td></td></tr></table>'
+    + '<div class="hr" style="margin:20px 0"></div><h3 style="margin:0">邀请<i class="n">2</i></h3><div class="row" style="margin-top:10px"><div class="inp grow ph">输入邮箱，多个用逗号分隔</div><span class="sel2">可编辑 ⌄</span><a class="btn pri">发送邀请</a></div>'
+    + '<div class="row" style="margin-top:10px"><span class="mut">或邀请链接（7 天有效）</span><div class="inp" style="font-family:ui-monospace,monospace">https://mtable.local/invite/9f3k…</div><a class="btn">复制</a></div>'
+    + '<div style="margin-top:8px"><span class="badge warn">待接受：mom@example.com · 可编辑 · 12-08 发送</span> <a class="btn txt">重发</a><a class="btn txt danger">撤销</a></div>'
+    + '<div class="hr" style="margin:20px 0"></div><h3 style="margin:0 0 4px">角色能做什么<i class="n">1</i></h3>' + matrix
+    + '<div class="hr" style="margin:20px 0"></div><div class="card" style="padding:14px;background:var(--panel-2)"><div class="row"><b>细粒度权限</b><span class="badge">P1</span><div class="spacer"></div><span class="mut">表级 · 行级（可见记录 = 全部或满足筛选）· 字段级（主字段必须可见）</span></div><div class="mut" style="margin-top:6px">P0 不做这个界面。但服务端查询层从第一天就带行谓词与字段掩码的参数位（技术方案 D7），P1 只是在这里加一张配置表。</div><i class="n">4</i></div>'
+    + '</div>';
+})();
+</script>
+</body></html>
