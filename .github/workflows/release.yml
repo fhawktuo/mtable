@@ -15,49 +15,14 @@ concurrency:
   cancel-in-progress: ${{ github.ref_type != 'tag' }}
 
 env:
-  RUST_TOOLCHAIN: '1.97.1'
   CARGO_TERM_COLOR: always
 
 jobs:
-  web:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Validate version tag
-        if: github.ref_type == 'tag'
-        run: |
-          version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["workspace"]["package"]["version"])')
-          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ && "$GITHUB_REF_NAME" == "v$version" ]] || {
-            echo "::error::Use the stable tag v$version matching Cargo.toml"
-            exit 1
-          }
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          package-manager-cache: false
-      - name: Build application and reports
-        run: |
-          npm install --global pnpm@10.31.0
-          pnpm --dir web install --frozen-lockfile
-          pnpm --dir web lint
-          pnpm --dir web build
-          pnpm --dir web test:bundle
-      - name: Check distribution notices
-        run: |
-          cargo fetch --locked --target x86_64-unknown-linux-gnu
-          node scripts/third-party-notices.mjs --check
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: web-dist
-          path: web/dist/
-          if-no-files-found: error
-          retention-days: 2
+  checks:
+    uses: ./.github/workflows/ci.yml
 
   build:
-    needs: web
+    needs: checks
     strategy:
       fail-fast: false
       matrix:
@@ -92,17 +57,15 @@ jobs:
         with:
           name: web-dist
           path: web/dist
-      - name: Install Rust
-        run: |
-          rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal --no-self-update
-          rustup override set "$RUST_TOOLCHAIN"
+      - id: rust
+        uses: ./.github/actions/setup-rust
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.cargo/registry/index
             ~/.cargo/registry/cache
             target/release
-          key: release-${{ matrix.arch }}-${{ env.RUST_TOOLCHAIN }}-${{ hashFiles('Cargo.lock') }}
+          key: release-${{ matrix.arch }}-${{ steps.rust.outputs.version }}-${{ hashFiles('Cargo.lock') }}
       - name: Build the single executable and package
         run: |
           export MT_GIT_HASH="${GITHUB_SHA:0:12}"

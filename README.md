@@ -10,7 +10,7 @@ mtable 是一款可自托管的开源多维表格，适合家庭和小团队共�
 
 ## 快速开始
 
-[GitHub Releases](https://github.com/fhawktuo/mtable/releases) 提供已发布版本的 Linux 单文件程序。镜像和下载方法见[发行版指南](docs/发布.md)。尚无版本时，可使用下面的源码构建方式。
+[GitHub Releases](https://github.com/fhawktuo/mtable/releases/latest) 提供 Linux amd64 和 arm64 单文件程序，也可以使用 `ghcr.io/fhawktuo/mtable` 的版本镜像。下载、校验和 Compose 配置见[发行版指南](docs/发布.md)。
 
 在已安装 Docker 和 Docker Compose v2 的机器上，将源码下载或克隆到本地，进入仓库根目录。以下命令从源码构建应用，并启动 PostgreSQL 16。
 

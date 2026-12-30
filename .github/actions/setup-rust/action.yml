@@ -1,0 +1,16 @@
+name: Set up Rust
+description: Install the shared Rust version for tests and release builds
+outputs:
+  version:
+    description: Rust toolchain used for the cache key
+    value: ${{ steps.install.outputs.version }}
+runs:
+  using: composite
+  steps:
+    - id: install
+      shell: bash
+      run: |
+        version=1.97.1
+        rustup toolchain install "$version" --profile minimal --component rustfmt,clippy --no-self-update
+        rustup override set "$version"
+        echo "version=$version" >> "$GITHUB_OUTPUT"
