@@ -55,6 +55,7 @@ const chrome = spawn(
   ['--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage', '--hide-scrollbars', '--lang=zh-CN',
     // 减少 Chrome 自己在后台下东西（组件 / 默认应用会往下载目录写 downloads.html 之类的文件）；
     // 真正防干扰的是 waitDownload 排除 .crdownload + .ics 后缀过滤，这三项 flag 只是减少后台请求
+    '--no-first-run', '--no-default-browser-check',
     '--disable-background-networking', '--disable-component-update', '--disable-default-apps',
     '--window-size=' + W + ',' + H, '--remote-debugging-port=0',
     '--user-data-dir=' + profile, 'about:blank'],
@@ -68,17 +69,18 @@ process.once('SIGTERM', () => {
 });
 
 async function browserWs() {
-  // 从本次 Chrome 的独立目录取端口，两个并发进程不会误连到对方。
-  for (let i = 0; i < 100 && chrome.exitCode === null; i += 1) {
+  // 和布局回归一样，给冷启动留 30 秒。并行测试只读各自的浏览器目录。
+  for (let i = 0; i < 300 && chrome.exitCode === null && chrome.signalCode === null; i += 1) {
     try {
       const [port, path] = readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').trim().split('\n');
-      if (port && path) return `ws://127.0.0.1:${port}${path}`;
+      if (Number(port) && path?.startsWith('/devtools/browser/')) return `ws://127.0.0.1:${port}${path}`;
     } catch {
       /* chrome 还没起来 */
     }
     await sleep(100);
   }
-  throw new Error('chrome 调试端口未就绪');
+  const reason = chrome.signalCode ?? chrome.exitCode;
+  throw new Error(reason === null ? 'Chrome 启动 30 秒后调试端口仍未就绪' : `Chrome 在调试端口就绪前退出（${reason}）`);
 }
 
 class Cdp {

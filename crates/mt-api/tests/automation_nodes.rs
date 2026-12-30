@@ -28,6 +28,8 @@ fn field<'a>(table: &'a Value, name: &str) -> &'a str {
 
 #[tokio::test]
 async fn filters_columns_and_reads_cascaded_categories() {
+    // 两个用例共用审计链。写入不能与下面归档导出的可重复读事务交错。
+    let _turn = common::TURN.lock().await;
     let Some((app, pools)) =
         common::server_scoped(Arc::new(|_| mt_core::scope::Scope::all())).await
     else {
@@ -190,6 +192,7 @@ async fn filters_columns_and_reads_cascaded_categories() {
 
 #[tokio::test]
 async fn restored_lookup_steps_republish_and_keep_file_column_names() {
+    let _turn = common::TURN.lock().await;
     let Some(app) = common::server().await else {
         return;
     };
