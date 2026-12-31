@@ -24,6 +24,10 @@ class DependencyPolicy(unittest.TestCase):
         self.raw = (Path(__file__).resolve().parents[2] / dep.NOTICE).read_bytes()
         first = re.search(rb"\ncargo (\S+@)[0-9][^ \n]+ ", self.raw)
         self.changed = self.raw.replace(first.group().strip(), b"cargo " + first[1] + b"123.0.0")
+        self.sync = self.commit("sync", "head", "app[bot]", "from-main")
+        self.sync["parents"].append(dict(sha="base"))
+        self.sync["commit"]["message"] = "Merge branch 'main' into dependabot/cargo/example"
+        self.files = self.update["files"].copy()
         self.writes = []
         self.api = patch.object(dep, "api", side_effect=self.respond)
         self.api.start()
@@ -38,6 +42,8 @@ class DependencyPolicy(unittest.TestCase):
     def respond(self, path, *, body=None, app=False, **kwargs):
         if body is not None:
             self.assertTrue(app)
+            if path.endswith("/update-branch"):
+                self.assertEqual(kwargs["method"], "PUT")
             self.writes.append((path, body))
             if path == "graphql":
                 return {"data": {"createCommitOnBranch": {"commit": {"oid": "notice"}}}}
@@ -45,9 +51,11 @@ class DependencyPolicy(unittest.TestCase):
         return {
             "branches/main": {"commit": {"sha": "base"}},
             "pulls/7": self.pr, "commits/head": self.update, "commits/notice": self.follow,
+            "commits/sync": self.sync, "pulls/7/files?per_page=100": self.files,
+            f"contents/{dep.NOTICE}?ref=sync": {"content": base64.b64encode(self.raw)},
             f"contents/{dep.NOTICE}?ref=base": {"content": base64.b64encode(self.raw)},
             f"contents/{dep.NOTICE}?ref=notice": {"content": base64.b64encode(self.changed)},
-            "pulls/7/reviews?per_page=100": [], "issues/7/comments?per_page=100": [],
+            "pulls/7/reviews?per_page=100": [],
         }[path]
 
     def reconcile(self, data=None, apply=True):
@@ -113,7 +121,7 @@ class DependencyPolicy(unittest.TestCase):
             with patch.dict(os.environ, GITHUB_SHA="base"), self.assertRaises(dep.Review):
                 dep.check_manifest("crates/mt-api/Cargo.toml", "base", "head")
 
-    def test_failed_review_is_not_rebased_on_unrelated_pushes(self):
+    def test_failed_review_is_not_synced_on_unrelated_pushes(self):
         self.update["parents"][0]["sha"] = "old"
         self.pr["labels"] = [{"name": dep.REVIEW}]
         with patch.object(dep, "run_for", side_effect=dep.Review("failed")), self.assertRaises(dep.Review):
@@ -121,7 +129,7 @@ class DependencyPolicy(unittest.TestCase):
         self.assertFalse(self.writes)
         with self.assertRaises(dep.Wait):
             self.reconcile()
-        self.assertEqual([p for p, _ in self.writes], ["issues/7/comments"])
+        self.assertEqual(self.writes, [("pulls/7/update-branch", {"expected_head_sha": "head"})])
 
     def test_unsigned_or_human_commits_never_merge(self):
         for change in (dict(author={"login": "other"}), dict(commit={"verification": {"verified": False}})):
@@ -141,8 +149,95 @@ class DependencyPolicy(unittest.TestCase):
         self.update["parents"][0]["sha"] = "old"
         with self.assertRaises(dep.Wait):
             self.reconcile()
-        self.assertEqual([p for p, _ in self.writes], ["issues/7/comments"])
-        self.assertTrue(self.writes[0][1]["body"].startswith("@dependabot rebase"))
+        self.assertEqual(self.writes, [("pulls/7/update-branch", {"expected_head_sha": "head"})])
+
+    def synced_pr(self):
+        self.update["parents"][0]["sha"] = "old"
+        self.pr.update(commits=2, changed_files=1)
+        self.pr["head"]["sha"] = "sync"
+
+    def test_synced_head_requires_fresh_checks(self):
+        self.synced_pr()
+        with patch.object(dep, "run_for", side_effect=[123, dep.Wait("building")]) as run, \
+                patch.object(dep, "generated_notice", return_value=self.raw), self.assertRaises(dep.Wait):
+            dep.reconcile(self.pr, "base", True)
+        self.assertEqual([c.args[:3] for c in run.call_args_list],
+                         [(name, self.pr["head"]["ref"], "sync") for name in ("dependency-notices", "release")])
+        self.assertFalse(self.writes)
+        self.assertEqual(self.reconcile(), "merge")
+        self.assertEqual(self.writes, [("pulls/7/merge", {"sha": "sync", "merge_method": "merge"})])
+
+    def test_sync_can_be_followed_by_notice_and_retest(self):
+        self.synced_pr()
+        with self.assertRaises(dep.Wait):
+            self.reconcile(self.changed)
+        self.assertEqual(self.writes[0][1]["variables"]["input"]["expectedHeadOid"], "sync")
+        self.pr.update(commits=3, changed_files=2)
+        self.pr["head"]["sha"] = "notice"
+        self.follow["parents"][0]["sha"] = "sync"
+        self.files += self.follow["files"]
+        self.assertEqual(self.reconcile(self.changed), "merge")
+        with self.assertRaisesRegex(dep.Review, "drift"):
+            self.reconcile()
+
+    def test_multiple_syncs_must_come_from_main(self):
+        self.synced_pr()
+        self.pr["commits"] = 3
+        earlier = self.commit("earlier", "head", "app[bot]", "older-main-file")
+        earlier["parents"].append(dict(sha="prior"))
+        self.sync["parents"][0]["sha"] = "earlier"
+        commits = [self.update, earlier, self.sync]
+        for status in ("diverged", "behind"):
+            with self.subTest(status=status), patch.object(dep, "api", return_value={"status": status}), \
+                    self.assertRaisesRegex(dep.Review, "outside main"):
+                dep.validate_commits(self.pr, commits, "app[bot]")
+        with patch.object(dep, "api", side_effect=[{"status": "ahead"}, self.files]) as api:
+            self.assertEqual(dep.validate_commits(self.pr, commits, "app[bot]"), "base")
+            self.assertEqual(api.call_args_list[0].args, ("compare/prior...base?per_page=1",))
+
+    def test_sync_after_notice_compares_against_current_pr(self):
+        self.synced_pr()
+        self.pr.update(commits=3, changed_files=2)
+        self.files += self.follow["files"]
+        self.sync["parents"][0]["sha"] = "notice"
+
+        def read(path, **kwargs):
+            if path == f"contents/{dep.NOTICE}?ref=sync":
+                return {"content": base64.b64encode(self.changed)}
+            return self.respond(path, **kwargs)
+
+        with patch.object(dep, "api", side_effect=read), self.assertRaises(dep.Wait):
+            self.reconcile(self.raw)
+        self.assertEqual(self.writes[0][1]["variables"]["input"]["expectedHeadOid"], "sync")
+
+    def test_sync_must_be_verified_and_linked_to_update(self):
+        self.synced_pr()
+        for change in (dict(author={"login": "visitor"}), dict(committer=None),
+                       dict(commit={"verification": {"verified": False}}),
+                       dict(parents=[dict(sha="unrelated"), dict(sha="base")])):
+            with self.assertRaises(dep.Review):
+                dep.validate_commits(self.pr, [self.update, {**self.sync, **change}], "app[bot]")
+        self.assertFalse(self.writes)
+
+    def test_sync_rechecks_effective_file_list(self):
+        self.synced_pr()
+        self.pr["changed_files"] = 2
+        for extra in ([], [dict(filename=dep.NOTICE, status="modified")],
+                      [dict(filename="Cargo.toml", status="modified")],
+                      [dict(filename="Cargo.lock", status="renamed")]):
+            self.files = self.update["files"] + extra
+            with self.assertRaisesRegex(dep.Review, "after sync"):
+                self.reconcile()
+        self.assertFalse(self.writes)
+
+    def test_sync_defers_if_mergeability_unknown_or_in_dry_run(self):
+        self.update["parents"][0]["sha"] = "old"
+        with self.assertRaises(dep.Wait):
+            self.reconcile(apply=False)
+        self.pr["mergeable"] = None
+        with self.assertRaises(dep.Wait):
+            self.reconcile()
+        self.assertFalse(self.writes)
 
     def test_no_merge_until_new_head_retested(self):
         with self.assertRaises(dep.Wait):
@@ -209,7 +304,7 @@ class DependencyPolicy(unittest.TestCase):
         with self.assertRaises(dep.Wait):
             check({**run, "status": "in_progress"}, good)
 
-    def test_behind_pr_with_old_snapshot_is_synchronized_once(self):
+    def test_behind_pr_with_old_snapshot_is_synchronized(self):
         self.pr["base"]["sha"] = "old"
         self.pr["mergeable_state"] = "behind"
         self.pr["labels"] = [{"name": dep.REVIEW}]
@@ -220,16 +315,12 @@ class DependencyPolicy(unittest.TestCase):
                 return {"allow_auto_merge": True}
             if path.startswith("pulls?"):
                 return [self.pr]
-            if path.startswith("issues/7/comments?") and self.writes:
-                return [{"user": {"login": "app[bot]"}, "body": self.writes[0][1]["body"]}]
             return self.respond(path, **kwargs)
 
         with patch.object(dep, "api", side_effect=queue), patch.dict(os.environ, APPLY="true"), \
                 patch.object(dep, "run_for"), patch("builtins.print"):
             dep.main()
-            dep.main()
-        self.assertEqual([path for path, _ in self.writes], ["issues/7/comments"])
-        self.assertTrue(self.writes[0][1]["body"].startswith("@dependabot rebase"))
+        self.assertEqual(self.writes, [("pulls/7/update-branch", {"expected_head_sha": "head"})])
 
     def test_live_main_advancing_during_validation_stops_writes(self):
         def advanced(path, **kwargs):

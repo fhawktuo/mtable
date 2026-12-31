@@ -86,9 +86,9 @@ MT_E2E_EXTENDED=1 bash scripts/ci-e2e.sh
 
 [Dependabot](.github/dependabot.yml) 每周一检查 Cargo、前端依赖和 GitHub Actions。补丁和小版本按生态分组，主版本单独提 PR，安全更新单独分组。
 
-[只读任务](.github/workflows/dependency-notices.yml)重新生成第三方声明。[维护工作流](.github/workflows/dependabot-auto-merge.yml)只使用主分支脚本，按运行编号读取单个声明文件，不执行 PR 的代码、补丁或构建产物。仅接受本仓库 Dependabot 签名的 Cargo 和前端依赖更新，可包含专用 App 追加的一次声明提交。声明有变化时，App 只向 PR 分支写入 `THIRD_PARTY_NOTICES.txt`，新提交重新跑全部检查。更新前后的包名、许可和署名会逐项比对，允许移除不再打包的组件。
+[只读任务](.github/workflows/dependency-notices.yml)重新生成第三方声明。[维护工作流](.github/workflows/dependabot-auto-merge.yml)只使用主分支脚本，按运行编号读取单个声明文件，不执行 PR 的代码、补丁或构建产物。仅接受本仓库 Dependabot 签名的 Cargo 和前端依赖更新，后续提交只能是专用 App 签名的声明更新或主分支同步。声明有变化时，App 只向 PR 分支写入 `THIRD_PARTY_NOTICES.txt`，新提交重新跑全部检查。更新前后的包名、许可和署名会逐项比对，允许移除不再打包的组件。
 
-合并要求最新的 `main` 构建成功，PR 已同步主分支，且该提交的前端、预览、后端、端到端及两种架构构建全部成功。App 按提交号合并，每轮最多合入一个。落后的 PR 会请求 Dependabot 重新同步。Actions 自身更新、新包、许可或署名变化、冲突、测试失败等保留给维护者处理，标记为 `dependencies: review`。重跑通过会重新判断。要主动暂停某个 PR，请添加 `hold`。合并不会打标签或发布。
+合并要求最新的 `main` 构建成功，PR 已同步主分支，且该提交的前端、预览、后端、端到端及两种架构构建全部成功。App 按提交号合并，每轮最多合入一个。PR 落后时，App 按当前提交号调用 GitHub 的分支更新接口，将 `main` 同步到 PR 分支，重新检查变更范围、声明和全部构建。已标记且构建失败的 PR 不会随主分支反复同步。Actions 自身更新、新包、许可或署名变化、冲突、测试失败等保留给维护者处理，标记为 `dependencies: review`。重跑通过会重新判断。要主动暂停某个 PR，请添加 `hold`。合并不会打标签或发布。
 
 需要手工核对时，请在 PR 最新提交上执行以下命令。检查并随依赖变更提交声明。缺少许可正文或需要修改 `NOTICE` 时请核对上游来源。
 

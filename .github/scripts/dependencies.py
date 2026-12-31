@@ -18,6 +18,7 @@ CHECKS = {
     "checks / web", "checks / preview", "checks / backend", "checks / e2e",
     "build (amd64, ubuntu-22.04)", "build (arm64, ubuntu-22.04-arm)",
 }
+MAX_COMMITS = 20
 LIMIT = 2 * 1024 * 1024
 ROOT = Path(__file__).resolve().parents[2]
 # The trusted checkout defines the workspace, never a path supplied by a PR.
@@ -90,14 +91,14 @@ def check_manifest(path, parent, head):
 
 
 def validate_commits(pr, commits, app_login):
-    """One signed Dependabot update, optionally followed by our own single-file commit."""
-    require(len(commits) in (1, 2) and len(commits) == pr["commits"], "additional commits")
+    """Accept a signed dependency update and only our App's notices and main syncs."""
+    require(1 <= len(commits) <= MAX_COMMITS and len(commits) == pr["commits"], "unexpected commit count")
     for commit in commits:
-        require(commit["commit"]["verification"]["verified"] and len(commit["parents"]) == 1,
-                "unsigned or merged commit")
+        require(commit["commit"]["verification"]["verified"]
+                and (commit["committer"] or {}).get("login") == "web-flow", "unsigned commit")
     first = commits[0]
-    require((first["author"] or {}).get("login") == BOT
-            and (first["committer"] or {}).get("login") == "web-flow", "unexpected signer")
+    require((first["author"] or {}).get("login") == BOT and len(first["parents"]) == 1,
+            "unexpected dependency commit")
     paths = {item["filename"] for item in first["files"]}
     branch = pr["head"]["ref"]
     cargo = branch.startswith("dependabot/cargo/")
@@ -106,18 +107,39 @@ def validate_commits(pr, commits, app_login):
         and paths <= {"web/package.json", "web/pnpm-lock.yaml"})
     require(allowed and all(f["status"] == "modified" for f in first["files"]),
             "workflow or non-dependency changes")
-    if len(commits) == 2:
-        last = commits[1]
-        require((last["author"] or {}).get("login") == app_login
-                and last["parents"][0]["sha"] == first["sha"]
-                and last["commit"]["message"].strip() == TITLE
-                and [(f["filename"], f["status"]) for f in last["files"]] == [(NOTICE, "modified")],
-                "unexpected follow-up commit")
-    require(commits[-1]["sha"] == pr["head"]["sha"], "unexpected head")
     parent = first["parents"][0]["sha"]
+    synced = False
+    has_notice = False
+    for previous, commit in zip(commits, commits[1:]):
+        parents = commit["parents"]
+        require((commit["author"] or {}).get("login") == app_login
+                and len(parents) in (1, 2) and parents[0]["sha"] == previous["sha"],
+                "unexpected follow-up commit")
+        if len(parents) == 1:
+            require(commit["commit"]["message"].strip() == TITLE
+                    and [(f["filename"], f["status"]) for f in commit["files"]] == [(NOTICE, "modified")],
+                    "unexpected notice commit")
+            has_notice = True
+        else:
+            # update-branch merges main into the PR. Its commit file list can
+            # include unrelated changes from main, so check the PR diff below.
+            parent = parents[1]["sha"]
+            base = os.environ["GITHUB_SHA"]
+            if parent != base:
+                comparison = api(f"compare/{parent}...{base}?per_page=1")
+                require(comparison["status"] == "ahead", "sync parent outside main")
+            synced = True
+    head = pr["head"]["sha"]
+    require(commits[-1]["sha"] == head, "unexpected head")
+    if synced:
+        files = api(f"pulls/{pr['number']}/files?per_page=100")
+        expected = paths | ({NOTICE} if has_notice else set())
+        require(len(files) == pr["changed_files"]
+                and all(f["status"] == "modified" and f["filename"] in expected for f in files),
+                "unexpected changes after sync")
     if cargo:
         for path in sorted(paths - {"Cargo.lock"}):
-            check_manifest(path, parent, first["sha"])
+            check_manifest(path, parent, head if synced else first["sha"])
     return parent
 
 
@@ -228,30 +250,30 @@ def reconcile(pr, base, apply):
     labels = {label["name"] for label in pr["labels"]}
     if pr["draft"] or labels.intersection({"hold", "do not merge", "wontfix"}):
         raise Wait("on hold")
-    require(pr["commits"] in (1, 2), "additional commits")
-    last = api(f"commits/{head}")
-    commits = [last]
-    if pr["commits"] == 2:
-        commits.insert(0, api("commits/" + last["parents"][0]["sha"]))
+    require(1 <= pr["commits"] <= MAX_COMMITS, "unexpected commit count")
+    commits = [api(f"commits/{head}")]
+    while len(commits) < pr["commits"]:
+        parents = commits[-1]["parents"]
+        require(parents, "missing dependency commit")
+        commits.append(api("commits/" + parents[0]["sha"]))
+    commits.reverse()
     login = os.environ["APP_SLUG"] + "[bot]"
     parent = validate_commits(pr, commits, login)
     if pr["mergeable"] is False:
         raise Review("merge conflict")
     if parent != base:
         if REVIEW in labels:
-            # A failed compatibility check needs a fix, not another rebase on
+            # A failed compatibility check needs a fix, not another sync on
             # every unrelated push. A green rerun can re-enter the queue.
             run_for("release", branch, head, "pull_request", CHECKS)
-        # Ask only the dependency bot to recreate its own signed commit. Never
-        # force-push, resolve conflicts or post the command twice on one head.
-        marker = f"<!-- dependency-sync:{head} -->"
+        # App comments cannot issue Dependabot commands. GitHub checks the
+        # expected head atomically and the App's sync triggers fresh PR checks.
         if apply:
-            comments = api(f"issues/{n}/comments?per_page=100")
-            require(len(comments) < 100, "long discussion")
-            if not any(marker in c["body"] and c["user"]["login"] == login for c in comments):
-                current(pr, base)
-                api(f"issues/{n}/comments", app=True, body={"body": "@dependabot rebase\n\n" + marker})
-        raise Wait("waiting for Dependabot to synchronize with main")
+            latest = current(pr, base)
+            if latest["mergeable"] is not True:
+                raise Wait("waiting for mergeability")
+            api(f"pulls/{n}/update-branch", app=True, method="PUT", body={"expected_head_sha": head})
+        raise Wait("waiting for GitHub to synchronize with main")
     run_id = run_for("dependency-notices", branch, head, "pull_request", {"generate"})
     data = generated_notice(run_id)
     previous = api(f"contents/{NOTICE}?ref={base}")
@@ -259,14 +281,16 @@ def reconcile(pr, base, apply):
     intro, terms = read_notice(data)
     before, approved = read_notice(original)
     require(intro == before and terms <= approved, "new package, license or attribution")
-    if len(commits) == 1 and data != original:
+    committed = original
+    if len(commits) > 1:
+        committed = base64.b64decode(api(f"contents/{NOTICE}?ref={head}")["content"])
+        if len(commits[-1]["parents"]) == 1:
+            require(committed == data, "notice drift after regeneration")
+    if committed != data:
         if apply:
             current(pr, base)
             write_notice(pr, data)
         raise Wait("refresh notices and rerun all checks")
-    if len(commits) == 2:
-        committed = api(f"contents/{NOTICE}?ref={head}")
-        require(base64.b64decode(committed["content"]) == data, "notice drift after regeneration")
 
     run_for("release", branch, head, "pull_request", CHECKS)
     reviews = api(f"pulls/{n}/reviews?per_page=100")
