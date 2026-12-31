@@ -107,6 +107,9 @@ jobs:
             target/packages/*.cdx.json
           if-no-files-found: error
           retention-days: 14
+      - name: Require the PR to include the tested notices
+        if: github.event_name == 'pull_request'
+        run: git diff --exit-code --stat -- THIRD_PARTY_NOTICES.txt
       - name: Save the tested image for publishing
         if: github.event_name == 'push' && github.ref_type == 'tag'
         shell: bash

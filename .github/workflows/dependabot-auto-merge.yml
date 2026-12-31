@@ -1,0 +1,59 @@
+name: Dependabot auto-merge
+on:
+  workflow_run:
+    workflows: [Dependency notices, Build and release]
+    types: [completed]
+  # Recover a dropped concurrency event, an API outage or a main update.
+  schedule:
+    - cron: '37 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        type: boolean
+        description: Only report decisions
+        default: true
+
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+
+concurrency:
+  group: dependency-maintenance
+  cancel-in-progress: false
+
+jobs:
+  reconcile:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      vars.DEPENDENCY_APP_CLIENT_ID != '' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.head_repository.full_name == github.repository &&
+        ((github.event.workflow_run.event == 'pull_request' &&
+          startsWith(github.event.workflow_run.head_branch, 'dependabot/')) ||
+         (github.event.workflow_run.event == 'push' &&
+          github.event.workflow_run.head_branch == 'main'))))
+    environment: dependency-maintenance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      # Never check out a PR, restore a build cache or execute artifact contents here.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Obtain a repository-scoped installation token
+        id: app
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.DEPENDENCY_APP_CLIENT_ID }}
+          private-key: ${{ secrets.DEPENDENCY_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Check provenance, refresh notices and merge tested heads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP_TOKEN: ${{ steps.app.outputs.token }}
+          APP_SLUG: ${{ steps.app.outputs.app-slug }}
+          APPLY: ${{ vars.DEPENDENCY_AUTO_MERGE == 'true' && (github.event_name != 'workflow_dispatch' || !inputs.dry_run) }}
+        run: python3 -I .github/scripts/dependencies.py

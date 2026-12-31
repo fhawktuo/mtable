@@ -44,9 +44,9 @@ jobs:
             if ! git diff --quiet -- THIRD_PARTY_NOTICES.txt; then
               git diff --binary -- THIRD_PARTY_NOTICES.txt > target/notices.patch
               echo "patch=true" >> "$GITHUB_OUTPUT"
-              echo "::warning::Before merging, apply notices.patch on the PR branch or run bash scripts/refresh-notices.sh and commit the result."
+              echo '::notice::Waiting for the dependency App or a maintainer to commit the updated notices.'
               echo '### Update required before merging' >> "$GITHUB_STEP_SUMMARY"
-              echo 'Download the notices-patch artifact and apply it with `git apply --check notices.patch && git apply notices.patch`, or run `bash scripts/refresh-notices.sh`. Review and commit THIRD_PARTY_NOTICES.txt.' >> "$GITHUB_STEP_SUMMARY"
+              echo 'The dependency App can refresh routine notices. For manual review, run `bash scripts/refresh-notices.sh` and commit THIRD_PARTY_NOTICES.txt.' >> "$GITHUB_STEP_SUMMARY"
             fi
           fi
           node scripts/third-party-notices.mjs --check --inventory

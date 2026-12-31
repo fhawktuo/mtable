@@ -1,0 +1,283 @@
+"""Default-branch controller. Treat PR files and CI artifacts strictly as data."""
+import base64
+import io
+import json
+import os
+import re
+import subprocess
+import zipfile
+from urllib.parse import urlencode
+
+BOT = "dependabot[bot]"
+NOTICE = "THIRD_PARTY_NOTICES.txt"
+TITLE = "Refresh third-party notices [dependabot skip]"
+REVIEW = "dependencies: review"
+CHECKS = {
+    "checks / web", "checks / preview", "checks / backend", "checks / e2e",
+    "build (amd64, ubuntu-22.04)", "build (arm64, ubuntu-22.04-arm)",
+}
+LIMIT = 2 * 1024 * 1024
+
+
+class Review(Exception):
+    """A known policy exception. Leave this PR open and continue with the rest."""
+
+
+class Wait(Exception):
+    """The head, base or its checks are moving."""
+
+
+def require(condition, message):
+    if not condition:
+        raise Review(message)
+
+
+def api(path, *, app=False, body=None, method="POST", raw=False):
+    # Use fixed API paths with numeric IDs / verified commit hashes, never a URL
+    # supplied by a PR. Never pass credentials or generated content as arguments.
+    env = os.environ.copy()
+    token = env.pop("APP_TOKEN")
+    if app:
+        env["GH_TOKEN"] = token
+    endpoint = "graphql" if path == "graphql" else f"repos/{env['GITHUB_REPOSITORY']}/{path}".rstrip("/")
+    args = ["gh", "api", endpoint]
+    if body is not None:
+        if not app or env.get("APPLY") != "true":
+            raise RuntimeError("Writes disabled")
+        args.extend(["-X", method, "--input", "-"])
+    data = subprocess.check_output(args, env=env, input=None if body is None else json.dumps(body).encode())
+    return data if raw else json.loads(data or "null")
+
+
+def validate_commits(pr, commits, app_login):
+    """One signed Dependabot update, optionally followed by our own single-file commit."""
+    require(len(commits) in (1, 2) and len(commits) == pr["commits"], "additional commits")
+    for commit in commits:
+        require(commit["commit"]["verification"]["verified"] and len(commit["parents"]) == 1,
+                "unsigned or merged commit")
+    first = commits[0]
+    require((first["author"] or {}).get("login") == BOT
+            and (first["committer"] or {}).get("login") == "web-flow", "unexpected signer")
+    paths = {item["filename"] for item in first["files"]}
+    branch = pr["head"]["ref"]
+    allowed = (branch.startswith("dependabot/cargo/") and "Cargo.lock" in paths
+               and paths <= {"Cargo.toml", "Cargo.lock"}) or (
+        branch.startswith("dependabot/npm_and_yarn/web/") and "web/pnpm-lock.yaml" in paths
+        and paths <= {"web/package.json", "web/pnpm-lock.yaml"})
+    require(allowed and all(f["status"] == "modified" for f in first["files"]),
+            "workflow or non-dependency changes")
+    if len(commits) == 2:
+        last = commits[1]
+        require((last["author"] or {}).get("login") == app_login
+                and last["parents"][0]["sha"] == first["sha"]
+                and last["commit"]["message"].strip() == TITLE
+                and [(f["filename"], f["status"]) for f in last["files"]] == [(NOTICE, "modified")],
+                "unexpected follow-up commit")
+    require(commits[-1]["sha"] == pr["head"]["sha"], "unexpected head")
+    return first["parents"][0]["sha"]
+
+
+def read_notice(data):
+    """Ignore only version identifiers and ordering, never changed license terms."""
+    require(0 < len(data) <= LIMIT and b"\0" not in data, "invalid notice size or content")
+    try:
+        text = data.decode("utf-8")
+        intro, rest = text.split("\nPackage index\n-------------\n", 1)
+        index, text = rest.split("\n\nLicense texts and attributions\n\n", 1)
+        licenses = {}
+        for row in index.splitlines():
+            kind, package, expression = row.split(None, 2)
+            name, version = package.rsplit("@", 1)
+            require(kind in ("npm", "cargo") and re.fullmatch(r"[0-9][a-zA-Z0-9.+_-]*", version),
+                    "invalid version in notices")
+            licenses[f"{kind} {package}"] = (kind, name, expression)
+        terms = set()
+        covered = set()
+        for section in re.split(r"^={76}\n(?=(?:npm|cargo) )", text.strip(), flags=re.M):
+            if not section:
+                continue
+            labels, body = section.split("\n\n", 1)
+            for line in labels.splitlines():
+                package, details = line.split(" (", 1)
+                kind, name, expression = licenses[package]
+                require(details.startswith(expression + ") / ") and body.strip(), "invalid attribution")
+                # Bundlers may drop entire transitive packages. Keep the primary
+                # text and each retained package's license and attribution intact.
+                parts = re.split(r"\n-{20,}\n\n(?=## )", body) if name == "vite" else [body]
+                for part in parts:
+                    if name == "vite":
+                        part = re.sub(r"(?m)^Repository: https://github\.com/[\w.-]+/[\w.-]+$",
+                                      "Repository: <GitHub>", part)
+                    terms.add((kind, name, details, part.rstrip()))
+                covered.add(package)
+        require(covered and covered == set(licenses), "incomplete notices")
+        return re.sub(r"— \d+ (Cargo packages|production npm packages)", r"— # \1", intro), terms
+    except (ValueError, KeyError) as exc:
+        raise Review("unrecognized notice format") from exc
+
+
+def generated_notice(run_id):
+    files = api(f"actions/runs/{run_id}/artifacts?name=dependency-notices")["artifacts"]
+    require(len(files) == 1 and files[0]["name"] == "dependency-notices"
+            and not files[0]["expired"] and files[0]["size_in_bytes"] <= LIMIT,
+            "missing or expired notice artifact")
+    data = api(f"actions/artifacts/{files[0]['id']}/zip", raw=True)
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        items = archive.infolist()
+        require(len(items) == 1 and items[0].filename == NOTICE and items[0].file_size <= LIMIT,
+                "unexpected archive contents")
+        return archive.read(items[0])
+
+
+def run_for(workflow, ref, sha, event, checks):
+    query = urlencode(dict(event=event, branch=ref, head_sha=sha, per_page=1))
+    runs = api(f"actions/workflows/{workflow}.yml/runs?{query}")["workflow_runs"]
+    if not runs or runs[0]["status"] != "completed":
+        raise Wait(f"waiting for {workflow}")
+    run = runs[0]
+    require(run["event"] == event and run["head_sha"] == sha and run["head_branch"] == ref
+            and run["path"] == f".github/workflows/{workflow}.yml"
+            and (run["head_repository"] or {}).get("full_name") == os.environ["GITHUB_REPOSITORY"],
+            "unexpected workflow source")
+    require(run["conclusion"] == "success", f"{workflow} did not pass")
+    jobs = api(f"actions/runs/{run['id']}/jobs?filter=latest&per_page=100")["jobs"]
+    successful = [job["name"] for job in jobs if job["conclusion"] == "success"]
+    require(sorted(successful) == sorted(checks), "missing, skipped or duplicated checks")
+    return run["id"]
+
+
+def write_notice(pr, data):
+    # GitHub signs this commit as the App. The marker allows Dependabot to
+    # discard it on rebase, when the notices must be computed again.
+    mutation = """
+      mutation($input: CreateCommitOnBranchInput!) {
+        createCommitOnBranch(input: $input) { commit { oid } }
+      }"""
+    params = {
+        "branch": {"repositoryNameWithOwner": os.environ["GITHUB_REPOSITORY"],
+                   "branchName": pr["head"]["ref"]},
+        "expectedHeadOid": pr["head"]["sha"], "message": {"headline": TITLE},
+        "fileChanges": {"additions": [{"path": NOTICE, "contents": base64.b64encode(data).decode()}]},
+    }
+    result = api("graphql", app=True, body={"query": mutation, "variables": {"input": params}})
+    if not result["data"]["createCommitOnBranch"]["commit"]["oid"]:
+        raise RuntimeError("Commit failed")
+
+
+def current(pr, base):
+    latest = api(f"pulls/{pr['number']}")
+    if (latest["state"] != "open" or latest["draft"] or latest["base"]["ref"] != "main"
+            or latest["head"]["sha"] != pr["head"]["sha"] or
+            latest["head"]["ref"] != pr["head"]["ref"] or latest["base"]["sha"] != base
+            or {x["name"] for x in latest["labels"]} != {x["name"] for x in pr["labels"]}):
+        raise Wait("PR changed during validation")
+    return latest
+
+
+def reconcile(pr, base, apply):
+    n = pr["number"]
+    head = pr["head"]["sha"]
+    branch = pr["head"]["ref"]
+    labels = {label["name"] for label in pr["labels"]}
+    if pr["draft"] or labels.intersection({"hold", "do not merge", "wontfix"}):
+        raise Wait("on hold")
+    require(pr["commits"] in (1, 2), "additional commits")
+    last = api(f"commits/{head}")
+    commits = [last]
+    if pr["commits"] == 2:
+        commits.insert(0, api("commits/" + last["parents"][0]["sha"]))
+    login = os.environ["APP_SLUG"] + "[bot]"
+    parent = validate_commits(pr, commits, login)
+    if pr["mergeable"] is False:
+        raise Review("merge conflict")
+    if parent != base:
+        # Ask only the dependency bot to recreate its own signed commit. Never
+        # force-push, resolve conflicts or post the command twice on one head.
+        marker = f"<!-- dependency-sync:{head} -->"
+        if apply:
+            comments = api(f"issues/{n}/comments?per_page=100")
+            require(len(comments) < 100, "long discussion")
+            if not any(marker in c["body"] and c["user"]["login"] == login for c in comments):
+                current(pr, base)
+                api(f"issues/{n}/comments", app=True, body={"body": "@dependabot rebase\n\n" + marker})
+        raise Wait("waiting for Dependabot to synchronize with main")
+    run_id = run_for("dependency-notices", branch, head, "pull_request", {"generate"})
+    data = generated_notice(run_id)
+    previous = api(f"contents/{NOTICE}?ref={base}")
+    original = base64.b64decode(previous["content"])
+    intro, terms = read_notice(data)
+    before, approved = read_notice(original)
+    require(intro == before and terms <= approved, "new package, license or attribution")
+    if len(commits) == 1 and data != original:
+        if apply:
+            current(pr, base)
+            write_notice(pr, data)
+        raise Wait("refresh notices and rerun all checks")
+    if len(commits) == 2:
+        committed = api(f"contents/{NOTICE}?ref={head}")
+        require(base64.b64decode(committed["content"]) == data, "notice drift after regeneration")
+
+    run_for("release", branch, head, "pull_request", CHECKS)
+    reviews = api(f"pulls/{n}/reviews?per_page=100")
+    require(len(reviews) < 100 and not any(r["state"] == "CHANGES_REQUESTED" for r in reviews),
+            "review requested changes")
+    latest = current(pr, base)
+    if latest["mergeable"] is not True or latest["mergeable_state"] != "clean":
+        raise Wait("merge blocked by GitHub")
+    if apply:
+        # Atomic head check + strict GitHub rules for the base. Do not leave
+        # an auto-merge authorization on an unreviewed future revision.
+        result = api(f"pulls/{n}/merge", method="PUT", app=True,
+                     body={"sha": head, "merge_method": "merge"})
+        if not result["merged"]:
+            raise RuntimeError("Merge refused")
+        if REVIEW in labels:
+            api(f"issues/{n}/labels/dependencies%3A%20review", app=True, method="DELETE", body={})
+    return "merge"
+
+
+def eligible(pr, repo):
+    return (pr["state"] == "open" and pr["user"]["login"] == BOT
+            and pr["base"]["ref"] == "main" and pr["head"]["ref"].startswith("dependabot/")
+            and (pr["head"]["repo"] or {}).get("full_name") == repo)
+
+
+def main():
+    repo = os.environ["GITHUB_REPOSITORY"]
+    apply = os.environ.get("APPLY") == "true"
+    if os.environ["GITHUB_REF"] != "refs/heads/main" or not api("", app=True)["allow_auto_merge"]:
+        raise RuntimeError("Requires main and enabled repository auto-merge")
+    base = api("branches/main")["commit"]["sha"]
+    if base != os.environ["GITHUB_SHA"]:
+        print("Superseded main revision")
+        return
+    prs = [p for p in api("pulls?state=open&base=main&per_page=100") if eligible(p, repo)]
+    print(f"Apply: {apply}. Dependabot PRs: {len(prs)}")
+    if not prs:
+        return
+    try:
+        run_for("release", "main", base, "push", CHECKS)
+    except Wait:
+        print("Waiting for the main build")
+        return
+    prs.sort(key=lambda p: "security" not in p["head"]["ref"])
+    for item in prs:
+        number = item["number"]
+        pr = api(f"pulls/{number}")
+        if not eligible(pr, repo) or pr["base"]["sha"] != base:
+            continue
+        try:
+            outcome = reconcile(pr, base, apply)
+            print(f"#{number}: {outcome}")
+            if apply:
+                break  # The next main build will resume the queue.
+        except Wait as reason:
+            print(f"#{number}: {reason}")
+        except Review as reason:
+            print(f"#{number}: manual review: {reason}")
+            if apply and REVIEW not in {label["name"] for label in pr["labels"]}:
+                api(f"issues/{number}/labels", app=True, body={"labels": [REVIEW]})
+
+
+if __name__ == "__main__":
+    main()

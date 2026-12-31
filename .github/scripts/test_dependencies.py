@@ -1,0 +1,167 @@
+import base64
+import io
+import os
+import re
+from pathlib import Path
+import unittest
+from unittest.mock import patch
+import zipfile
+
+import dependencies as dep
+
+
+class DependencyPolicy(unittest.TestCase):
+    def setUp(self):
+        self.env = patch.dict(os.environ, GITHUB_REPOSITORY="owner/repo", APP_SLUG="app",
+                              APP_TOKEN="unused", GITHUB_REF="refs/heads/main", GITHUB_SHA="base")
+        self.env.start()
+        self.addCleanup(self.env.stop)
+        self.pr = dict(number=7, user={"login": dep.BOT}, state="open", draft=False, labels=[],
+                       head=dict(ref="dependabot/cargo/example", sha="head", repo={"full_name": "owner/repo"}),
+                       base=dict(ref="main", sha="base"), commits=1, mergeable=True, mergeable_state="clean")
+        self.update = self.commit("head", "base", dep.BOT, "Cargo.lock")
+        self.follow = self.commit("notice", "head", "app[bot]", dep.NOTICE)
+        self.raw = (Path(__file__).resolve().parents[2] / dep.NOTICE).read_bytes()
+        first = re.search(rb"\ncargo (\S+@)[0-9][^ \n]+ ", self.raw)
+        self.changed = self.raw.replace(first.group().strip(), b"cargo " + first[1] + b"123.0.0")
+        self.writes = []
+        self.api = patch.object(dep, "api", side_effect=self.respond)
+        self.api.start()
+        self.addCleanup(self.api.stop)
+
+    @staticmethod
+    def commit(sha, parent, author, path):
+        return dict(sha=sha, parents=[dict(sha=parent)], author=dict(login=author),
+                    committer=dict(login="web-flow"), files=[dict(filename=path, status="modified")],
+                    commit=dict(verification={"verified": True}, message=dep.TITLE))
+
+    def respond(self, path, *, body=None, app=False, **kwargs):
+        if body is not None:
+            self.assertTrue(app)
+            self.writes.append((path, body))
+            if path == "graphql":
+                return {"data": {"createCommitOnBranch": {"commit": {"oid": "notice"}}}}
+            return {"merged": True}
+        return {
+            "pulls/7": self.pr, "commits/head": self.update, "commits/notice": self.follow,
+            f"contents/{dep.NOTICE}?ref=base": {"content": base64.b64encode(self.raw)},
+            f"contents/{dep.NOTICE}?ref=notice": {"content": base64.b64encode(self.changed)},
+            "pulls/7/reviews?per_page=100": [], "issues/7/comments?per_page=100": [],
+        }[path]
+
+    def reconcile(self, data=None, apply=True):
+        with patch.object(dep, "run_for", return_value=123), \
+                patch.object(dep, "generated_notice", return_value=data or self.raw):
+            return dep.reconcile(self.pr, "base", apply)
+
+    def test_only_our_bot_and_repo(self):
+        self.assertTrue(dep.eligible(self.pr, "owner/repo"))
+        for override in (dict(user={"login": "visitor"}), dict(state="closed"), dict(base={"ref": "dev"}),
+                         dict(head=dict(ref="dependabot/cargo/a", repo=None))):
+            self.assertFalse(dep.eligible({**self.pr, **override}, "owner/repo"))
+        self.assertFalse(dep.eligible(self.pr, "another/repo"))
+
+    def test_actions_and_extra_files_need_review(self):
+        for path in (".github/workflows/ci.yml", "scripts/test.js", dep.NOTICE):
+            self.update["files"].append(dict(filename=path, status="modified"))
+            with self.assertRaises(dep.Review):
+                self.reconcile()
+            self.update["files"].pop()
+        self.assertFalse(self.writes)
+
+    def test_unsigned_or_human_commits_never_merge(self):
+        for change in (dict(author={"login": "other"}), dict(commit={"verification": {"verified": False}})):
+            with self.assertRaises(dep.Review):
+                dep.validate_commits(self.pr, [{**self.update, **change}], "app[bot]")
+
+    def test_conflicts_and_holds(self):
+        self.pr["mergeable"] = False
+        with self.assertRaises(dep.Review):
+            self.reconcile()
+        self.pr["labels"] = [{"name": "hold"}]
+        with self.assertRaises(dep.Wait):
+            self.reconcile()
+        self.assertFalse(self.writes)
+
+    def test_outdated_requests_sync_only(self):
+        self.update["parents"][0]["sha"] = "old"
+        with self.assertRaises(dep.Wait):
+            self.reconcile()
+        self.assertEqual([p for p, _ in self.writes], ["issues/7/comments"])
+        self.assertTrue(self.writes[0][1]["body"].startswith("@dependabot rebase"))
+
+    def test_no_merge_until_new_head_retested(self):
+        with self.assertRaises(dep.Wait):
+            self.reconcile(self.changed)
+        self.assertEqual(len(self.writes), 1)
+        path, payload = self.writes[0]
+        self.assertEqual(path, "graphql")
+        details = payload["variables"]["input"]
+        self.assertEqual(details["expectedHeadOid"], "head")
+        self.assertEqual([f["path"] for f in details["fileChanges"]["additions"]], [dep.NOTICE])
+        self.pr["commits"] = 2
+        self.pr["head"]["sha"] = "notice"
+        with self.assertRaises(dep.Review):
+            self.reconcile()
+        self.reconcile(self.changed)
+        self.assertEqual(self.writes[-1], ("pulls/7/merge", {"sha": "notice", "merge_method": "merge"}))
+        self.follow["author"]["login"] = "visitor"
+        with self.assertRaises(dep.Review):
+            self.reconcile(self.changed)
+
+    def test_dry_run_never_writes(self):
+        self.assertEqual(self.reconcile(apply=False), "merge")
+        with self.assertRaises(dep.Wait):
+            self.reconcile(self.changed, apply=False)
+        self.assertFalse(self.writes)
+
+    def test_changed_license_or_corrupt_file(self):
+        for data in (b"invalid", self.raw + b"extra conditions", self.raw.replace(b"MIT", b"XYZ")):
+            with self.assertRaises(dep.Review):
+                self.reconcile(data)
+        self.assertFalse(self.writes)
+
+    def test_no_archive_extraction(self):
+        for filename in ("../workflow.yml", "foo.txt", dep.NOTICE):
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, "w") as z:
+                z.writestr(filename, b"data")
+            info = dict(name="dependency-notices", id=2, expired=False, size_in_bytes=128)
+            with patch.object(dep, "api", side_effect=[dict(artifacts=[info]), buf.getvalue()]):
+                if filename == dep.NOTICE:
+                    self.assertEqual(dep.generated_notice(1), b"data")
+                else:
+                    with self.assertRaises(dep.Review):
+                        dep.generated_notice(1)
+
+    def test_requires_six_successes_for_exact_revision(self):
+        run = dict(status="completed", event="pull_request", head_sha="head", head_branch="branch",
+                   path=".github/workflows/release.yml", head_repository=dict(full_name="owner/repo"),
+                   conclusion="success", id=12)
+        good = [dict(name=name, conclusion="success") for name in dep.CHECKS]
+
+        def check(details, jobs):
+            with patch.object(dep, "api", side_effect=[dict(workflow_runs=[details]), dict(jobs=jobs)]):
+                return dep.run_for("release", "branch", "head", "pull_request", dep.CHECKS)
+
+        self.assertEqual(check(run, good), 12)
+        for change in ({"conclusion": "failure"}, {"head_sha": "old"}, {"event": "workflow_dispatch"},
+                       {"path": "other"}, {"head_repository": {"full_name": "fork/repo"}}):
+            with self.assertRaises(dep.Review):
+                check({**run, **change}, good)
+        for jobs in (good[:-1], good + good, good[:-1] + [{**good[-1], "conclusion": "skipped"}]):
+            with self.assertRaises(dep.Review):
+                check(run, jobs)
+        with self.assertRaises(dep.Wait):
+            check({**run, "status": "in_progress"}, good)
+
+    def test_refresh_before_writes(self):
+        for changed in ({"draft": True}, {"head": {"sha": "other"}},
+                        {"base": {"sha": "new", "ref": "main"}}, {"labels": [{"name": "hold"}]}):
+            with patch.object(dep, "api", return_value={**self.pr, **changed}):
+                with self.assertRaises(dep.Wait):
+                    dep.current(self.pr, "base")
+
+
+if __name__ == "__main__":
+    unittest.main()

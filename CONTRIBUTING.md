@@ -84,14 +84,24 @@ MT_E2E_EXTENDED=1 bash scripts/ci-e2e.sh
 
 ## 依赖更新
 
-[Dependabot](.github/dependabot.yml) 每周一检查 Cargo、前端依赖和 GitHub Actions。同一生态的小版本、补丁更新分组提交，主版本单独审查。安全更新单独分组。请核对兼容性、锁文件和许可变更后再合并。
+[Dependabot](.github/dependabot.yml) 每周一检查 Cargo、前端依赖和 GitHub Actions。补丁和小版本按生态分组，主版本单独提 PR，安全更新单独分组。
 
-本仓库的 Dependabot PR 会在打包前生成声明。如果内容变化，`web` 任务会提示并上传 `notices-patch`，不会写入 PR。合入前请在对应 PR 的最新提交上运行以下命令，或下载并解压该次运行的补丁，用 `git apply --check notices.patch && git apply notices.patch` 应用它。检查并随依赖变更提交 `THIRD_PARTY_NOTICES.txt`。缺少许可正文或需要修改 NOTICE 时仍须人工核对，普通 PR、主分支和版本标签都严格检查仓库文件。
+[只读任务](.github/workflows/dependency-notices.yml)重新生成第三方声明。[维护工作流](.github/workflows/dependabot-auto-merge.yml)只使用主分支脚本，按运行编号读取单个声明文件，不执行 PR 的代码、补丁或构建产物。仅接受本仓库 Dependabot 签名的 Cargo 和前端依赖更新，可包含专用 App 追加的一次声明提交。声明有变化时，App 只向 PR 分支写入 `THIRD_PARTY_NOTICES.txt`，新提交重新跑全部检查。更新前后的包名、许可和署名会逐项比对，允许移除不再打包的组件。
+
+合并要求最新的 `main` 构建成功，PR 已同步主分支，且该提交的前端、预览、后端、端到端及两种架构构建全部成功。App 按提交号合并，每轮最多合入一个。落后的 PR 会请求 Dependabot 重新同步。Actions 自身更新、新包、许可或署名变化、冲突、测试失败等保留给维护者处理，标记为 `dependencies: review`。重跑通过会重新判断。要主动暂停某个 PR，请添加 `hold`。合并不会打标签或发布。
+
+需要手工核对时，请在 PR 最新提交上执行以下命令。检查并随依赖变更提交声明。缺少许可正文或需要修改 `NOTICE` 时请核对上游来源。
 
 ```sh
 bash scripts/refresh-notices.sh
 git diff -- THIRD_PARTY_NOTICES.txt
 ```
+
+### 维护者配置
+
+1. 为 `main` 单独配置严格的必需检查，来源限定 GitHub Actions。使用 `checks / web`、`checks / preview`、`checks / backend`、`checks / e2e`、`build (amd64, ubuntu-22.04)`、`build (arm64, ubuntu-22.04-arm)`。保留管理员直推例外，App 不在豁免名单内。开启仓库自动合并和 merge commit。
+2. 创建仅安装于本仓库的私有 GitHub App，只授予 Contents 和 Pull requests 读写权限，关闭 webhook。将客户端 ID 存入仓库变量 `DEPENDENCY_APP_CLIENT_ID`，私钥存入仅允许 `main` 分支的 `dependency-maintenance` 环境密钥 `DEPENDENCY_APP_PRIVATE_KEY`。不要将私钥放进仓库、构建产物或 Dependabot 密钥。
+3. 创建 `dependencies: review` 和 `hold` 标签。手动运行 **Dependabot auto-merge**，默认仅演练。核对日志后将仓库变量 `DEPENDENCY_AUTO_MERGE` 设为 `true`。改为 `false` 可暂停后续写入，紧急情况下同时取消正在运行的维护任务。每次相关工作流完成后重新检查队列，另有每六小时一次的补查。
 
 ## 维护第三方声明
 
