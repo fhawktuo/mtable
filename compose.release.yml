@@ -1,0 +1,50 @@
+# 独立安装。先在空目录生成 .env，参见 README.md。首次安装前不要开放公网端口。
+name: mtable-release
+x-logging: &logs
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "5"
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mtable
+      POSTGRES_DB: mtable
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Generate a hex password in .env first}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mtable -d mtable"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging: *logs
+
+  app:
+    image: ghcr.io/fhawktuo/mtable:${MT_VERSION:?Set MT_VERSION to a published vX.Y.Z tag}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://mtable:${POSTGRES_PASSWORD:?Generate a hex password in .env first}@db:5432/mtable
+      MT_BIND: 0.0.0.0:8080
+      MT_STORAGE_DIR: /data/storage
+      MT_LOG_FORMAT: json
+      MT_MODEL_SECRET_KEY:
+      MT_REPORT_CHROME:
+      MT_REPORT_ORIGIN:
+      MT_PUSH_PKCS8:
+      MT_PUSH_CONTACT:
+      MT_ARCHIVE_KEY:
+    ports:
+      - "127.0.0.1:${MT_PORT:-8180}:8080"
+    volumes:
+      - storage:/data/storage
+    logging: *logs
+
+volumes:
+  pgdata:
+  storage:

@@ -1,6 +1,6 @@
 # 参与 mtable
 
-欢迎提交使用反馈、文档修正、测试和代码改进。报告问题时请附版本、环境、最小复现步骤、预期结果与实际结果。截图和示例数据请先脱敏。涉及安全问题请使用[私密反馈流程](SECURITY.md)。
+请遵循[社区行为准则](CODE_OF_CONDUCT.md)。欢迎提交使用反馈、文档修正、测试和代码改进。报告问题时请附版本、环境、最小复现步骤、预期结果与实际结果。截图和示例数据请先脱敏。涉及安全问题请使用[私密反馈流程](SECURITY.md)。
 
 ## 开发准备
 
@@ -15,11 +15,12 @@
 
 | 任务 | 检查内容 |
 | --- | --- |
-| `web` | 前端 lint、单元测试、类型检查、构建与体积限制、浏览器布局和第三方声明 |
+| `web` | 前端类型检查、构建与体积限制、第三方声明及组件清单 |
+| `preview` | 前端 lint、单元测试、浏览器布局与中英文静态演示 |
 | `backend` | Rust 格式、Clippy、整个工作区的测试，包括 PostgreSQL 集成和 MinIO 存储测试 |
 | `e2e` | 使用本次构建的前端和真实后端，在两个独立的 PostgreSQL 空库中运行核心与扩展浏览器回归 |
 
-CI 使用临时服务，不需要配置部署凭据。单独运行 CI 只做检查。双架构构建与版本发布的触发条件见[发行版指南](docs/发布.md#维护者发布流程)。
+`web`、`preview` 和 `backend` 并行执行，`e2e` 在网页构建完成后启动。CI 使用临时服务，不需要配置部署凭据。单独运行 CI 只做检查。双架构构建与版本发布的触发条件见[发行版指南](docs/发布.md#维护者发布流程)。
 
 ## 测试
 
@@ -75,6 +76,23 @@ MT_E2E_EXTENDED=1 bash scripts/ci-e2e.sh
 
 要额外验证日报生成和下载，在能以当前用户运行 Chromium 沙箱的环境加上 `MT_E2E_DAILY_PDF=1`。
 
+## 在线演示
+
+[公开演示](https://fhawktuo.github.io/mtable/)是独立的浏览器示例。只使用虚构数据，不连接应用后端。运行 `node --test scripts/demo.test.mjs` 验证交互，在项目根目录执行 `python3 -m http.server 5199 --bind 127.0.0.1 --directory demo` 即可本地体验。真实应用界面请用 `pnpm --dir web dev:mock`。
+
+[Pages 工作流](.github/workflows/demo.yml)只从主分支部署演示文件，不打版本标签。请保持目录独立，勿加入真实记录、外部请求或追踪脚本。
+
+## 依赖更新
+
+[Dependabot](.github/dependabot.yml) 每周一检查 Cargo、前端依赖和 GitHub Actions。同一生态的小版本、补丁更新分组提交，主版本单独审查。安全更新单独分组。请核对兼容性、锁文件和许可变更后再合并。
+
+本仓库的 Dependabot PR 会在打包前生成声明。如果内容变化，`web` 任务会提示并上传 `notices-patch`，不会写入 PR。合入前请在对应 PR 的最新提交上运行以下命令，或下载并解压该次运行的补丁，用 `git apply --check notices.patch && git apply notices.patch` 应用它。检查并随依赖变更提交 `THIRD_PARTY_NOTICES.txt`。缺少许可正文或需要修改 NOTICE 时仍须人工核对，普通 PR、主分支和版本标签都严格检查仓库文件。
+
+```sh
+bash scripts/refresh-notices.sh
+git diff -- THIRD_PARTY_NOTICES.txt
+```
+
 ## 维护第三方声明
 
 第三方组件保留各自的版权和许可。当前清单覆盖 Linux x86_64 默认构建的服务端依赖（含构建依赖）、前端生产依赖，以及生成样式和运行时代码的 Tailwind CSS、Vite 和 Rolldown。更换编译目标、功能开关或基础镜像时，需按实际产物复核。镜像内的 Debian 软件包（包括可选的 Chromium 和字体）可查阅 `/usr/share/doc/<包名>/copyright`。
@@ -88,4 +106,4 @@ node scripts/third-party-notices.mjs
 node scripts/third-party-notices.mjs --check
 ```
 
-源码包和独立二进制发布包应随附 `LICENSE`、`NOTICE` 和 `THIRD_PARTY_NOTICES.txt`。前端构建会把三份文件复制到 `web/dist/licenses/`，镜像中的对应目录为 `/usr/local/mtable/web/licenses/`。部署后可访问 `/licenses/LICENSE.txt`、`/licenses/NOTICE.txt` 和 `/licenses/THIRD_PARTY_NOTICES.txt`。
+源码包和独立二进制发布包应随附 `LICENSE`、`NOTICE` 和 `THIRD_PARTY_NOTICES.txt`。前端构建会把三份文件复制到 `web/dist/licenses/`，发行镜像还在 `/usr/share/doc/mtable/` 保留一份。部署后可访问 `/licenses/LICENSE.txt`、`/licenses/NOTICE.txt` 和 `/licenses/THIRD_PARTY_NOTICES.txt`。

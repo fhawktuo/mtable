@@ -1,7 +1,7 @@
 // 在仓库根目录运行 node scripts/third-party-notices.mjs [--check]。
 // 只读已安装的依赖，不联网，不把本机路径或包管理器的作者字段写进声明。
 import { execFileSync } from 'node:child_process';
-import { readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 const target = 'x86_64-unknown-linux-gnu';
@@ -31,7 +31,7 @@ if (read('web/pnpm-lock.yaml') !== read(join(modules, '.pnpm/lock.yaml'))) {
 }
 function addWeb(dir) {
   const { name, version, license } = JSON.parse(read(join(dir, 'package.json')));
-  packages.set(`npm ${name}@${version}`, { name, dir, license });
+  packages.set(`npm ${name}@${version}`, { name, version, dir, license });
 }
 const prod = JSON.parse(run('pnpm', '--dir', 'web', 'licenses', 'list', '--prod', '--json'));
 for (const pkg of Object.values(prod).flat()) {
@@ -143,5 +143,13 @@ if (process.argv.includes('--check')) {
   if (read(output) !== result) throw new Error('声明已过期，请运行 node scripts/third-party-notices.mjs');
 } else {
   writeFileSync(output, result);
+}
+if (process.argv.includes('--inventory')) {
+  const web = ids.filter(id => id.startsWith('npm ')).map(id => {
+    const { name, version } = packages.get(id);
+    return { name, version };
+  });
+  mkdirSync('target', { recursive: true });
+  writeFileSync('target/web-packages.json', JSON.stringify(web) + '\n');
 }
 console.log(`${output} — ${rustCount} Cargo, ${webCount} npm production, ${packages.size - webCount - rustCount} web tools`);

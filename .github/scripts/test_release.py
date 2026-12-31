@@ -70,6 +70,9 @@ class ReleaseTests(unittest.TestCase):
         self.assertIn("ghcr.io/example/mtable@" + digest, notes)
         for file in ("mtable-linux-amd64.tar.gz", "mtable-linux-arm64.tar.gz", "SHA256SUMS"):
             self.assertIn(f"https://github.com/{REPO}/releases/download/v1.10.0/{file}", notes)
+        for kind in ("linux", "image"):
+            for arch in ("amd64", "arm64"):
+                self.assertIn(f"/releases/download/v1.10.0/mtable-{kind}-{arch}.cdx.json", notes)
         self.assertIn(".sigstore.json", notes)
         with self.assertRaises(ValueError):
             release.notes(REPO, "v1.10.0", "latest")

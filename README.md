@@ -1,5 +1,7 @@
 # mtable
 
+简体中文 · [English](README.en.md)
+
 [![主分支构建](https://github.com/fhawktuo/mtable/actions/workflows/release.yml/badge.svg?branch=main&event=push)](https://github.com/fhawktuo/mtable/actions/workflows/release.yml?query=branch%3Amain)
 [![最新正式版](https://img.shields.io/github/v/release/fhawktuo/mtable)](https://github.com/fhawktuo/mtable/releases/latest)
 [![Apache-2.0](https://img.shields.io/github/license/fhawktuo/mtable)](LICENSE)
@@ -8,15 +10,38 @@ mtable 是一款可自托管的开源多维表格，适合家庭和小团队共�
 
 同一张任务表，可以用网格批量录入，用看板跟进状态，用日历查看截止日期。关联客户、商品和订单后，还可以在仪表盘里按月汇总销售额。
 
-[快速开始](#快速开始) · [发行版](docs/发布.md) · [使用示例](docs/使用示例.md) · [部署与升级](docs/部署.md) · [开发](#本地开发) · [接口文档](docs/README.md#接口) · [参与贡献](CONTRIBUTING.md) · [Apache-2.0](LICENSE)
+[在线体验](https://fhawktuo.github.io/mtable/) · [快速开始](#快速开始) · [发行版](docs/发布.md) · [使用示例](docs/使用示例.md) · [部署与升级](docs/部署.md) · [常见问题](docs/FAQ.md) · [本地开发](#本地开发) · [接口文档](docs/README.md#接口)
 
-![按任务状态分组的网格，显示负责人、截止日期和预算](docs/shots/m2-grid.png)
+![mtable 操作演示，从任务网格切换到看板、甘特图和家庭仪表盘](docs/shots/mtable-tour.gif)
+
+[试试春日市集任务表](https://fhawktuo.github.io/mtable/)。修改一条任务的状态，切换到看板拖动卡片，再点统计条查看对应任务。这个独立示例使用虚构数据，刷新即重置。上方动图录自完整应用。
 
 ## 快速开始
 
-[GitHub Releases](https://github.com/fhawktuo/mtable/releases/latest) 提供 Linux amd64 和 arm64 单文件程序，也可以使用 `ghcr.io/fhawktuo/mtable` 的版本镜像。下载、校验和 Compose 配置见[发行版指南](docs/发布.md)。
+### 直接使用已发布镜像
 
-在已安装 Docker 和 Docker Compose v2 的机器上，将源码下载或克隆到本地，进入仓库根目录。以下命令从源码构建应用，并启动 PostgreSQL 16。
+在装有 Docker Compose v2、curl 和 OpenSSL 的 Linux 主机上执行。只需下载[一份 Compose 文件](compose.release.yml)，无需克隆或编译。下面以首次安装 `v0.1.0` 为例。安装前请查看[最新正式版](https://github.com/fhawktuo/mtable/releases/latest)与[未发布变更](CHANGELOG.md)，将版本号换成选定的正式标签。
+
+```sh
+mkdir mtable && cd mtable && (
+  set -eu
+  curl -fL https://raw.githubusercontent.com/fhawktuo/mtable/main/compose.release.yml -o compose.yml
+  umask 077
+  printf 'MT_VERSION=v0.1.0\nPOSTGRES_PASSWORD=%s\n' "$(openssl rand -hex 24)" > .env
+  docker compose up -d --wait
+  curl -fsS http://127.0.0.1:8180/readyz
+)
+```
+
+打开 [http://127.0.0.1:8180](http://127.0.0.1:8180)，为首位管理员设置邮箱、姓名和密码。创建一个数据空间和一张表，添加「状态」单选字段，再新建按状态分组的看板。
+
+- 新安装默认只允许本机访问。首次设置完成前不要开放外部访问。远程主机的访问方法见[常见问题](docs/FAQ.md)。
+- 保管好 `.env`。数据库和附件分别保存在命名卷中。停止服务用 `docker compose down`，保留卷时不要加 `-v`。已有实例请沿用原项目名和卷，先读[部署与升级](docs/部署.md)。
+- 不使用 Docker 时，可下载内置网页的 Linux amd64 或 arm64 [单文件程序](docs/发布.md#使用单文件程序)，自行准备 PostgreSQL 16。
+
+### 从源码构建
+
+在克隆的仓库根目录执行以下命令。源码模式与上面的镜像模式默认使用同一应用端口，选择其中一种即可。
 
 ```sh
 test -f .env || cp .env.example .env
@@ -24,13 +49,7 @@ docker compose up -d --build
 docker compose ps
 ```
 
-1. 等数据库和应用启动。可用 `curl -fsS http://127.0.0.1:8180/readyz` 确认服务就绪。若启动失败，查看 `docker compose logs --tail=100 app db`。
-2. 打开 [http://127.0.0.1:8180](http://127.0.0.1:8180)，为首个管理员设置邮箱、姓名和密码。**完成首次设置前，请保持服务仅本机可访问。**
-3. 创建一个 Base 和一张表，添加「状态」单选字段，录入几条记录。新建按「状态」分组的看板，拖动卡片就能更新网格中同一条记录。
-
-新安装默认只在本机发布应用端口。已有 `.env` 中的纯数字 `MT_HTTP_PORT=8180` 仍按 Docker 的默认地址发布，通常允许从其他网卡访问。示例密码仅供本地体验。对外开放前请阅读[部署指南](docs/部署.md)。
-
-用 `docker compose down` 停止服务并保留数据卷。再次运行 `docker compose up -d` 即可启动。请勿在需要保留数据时加 `-v`。
+示例密码仅供本地体验。旧版 `.env` 中纯数字的 `MT_HTTP_PORT=8180` 会按 Docker 默认地址发布。对外开放前请检查端口绑定和[部署配置](docs/部署.md)。
 
 ## 主要功能
 
@@ -75,6 +94,8 @@ pnpm --dir web dev
 `pnpm --dir web build` 生成 `web/dist`，包括独立的日报页面。默认 Cargo 构建从这个目录托管网页。GitHub 发行版直接内置网页和日报资源。PDF 日报另需 Chromium 和中文字体。
 
 ## 参与项目
+
+[变更记录](CHANGELOG.md) · [路线图](ROADMAP.md) · [社区行为准则](CODE_OF_CONDUCT.md)
 
 - [贡献指南](CONTRIBUTING.md)介绍本地测试、浏览器回归和依赖更新流程。
 - [项目结构](docs/README.md#项目结构)列出 Rust 各组件、前端和数据库迁移的入口。

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>mtable · 互动演示</title>
+  <link rel="icon" href="icon.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="demo.js" defer></script>
+</head>
+<body>
+<header><div class="wrap top">
+  <img src="icon.png" alt="" width="32" height="32">
+  <strong>mtable</strong><span class="tag" id="badge"></span>
+  <div class="space"></div>
+  <button id="lang"></button>
+  <a href="https://github.com/fhawktuo/mtable" rel="noreferrer">GitHub ↗</a>
+</div></header>
+<main class="wrap">
+  <div class="heading">
+    <div><h1 id="title"></h1><p id="privacy"></p></div>
+    <button id="reset"></button>
+  </div>
+  <section class="workspace">
+    <nav>
+      <button id="grid" data-view="grid"><svg viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M2 8h16M2 12.5h16M8 8v9"/></svg><span></span></button>
+      <button id="board" data-view="board"><svg viewBox="0 0 20 20"><path d="M3 4h3v12H3zM9 4h3v7H9zM15 4h3v10h-3z"/></svg><span></span></button>
+      <button id="chart" data-view="chart"><svg viewBox="0 0 20 20"><path d="M3 16h15M5 12V8m5 4V3m5 9V6"/></svg><span></span></button>
+    </nav>
+    <div class="tools">
+      <input type="search" id="search" maxlength="80">
+      <select id="filter"></select>
+      <button id="clear" hidden></button>
+      <div class="space"></div><button class="primary" id="add"></button>
+    </div>
+    <div id="content"></div>
+    <footer><span role="status" id="count"></span><span id="tip"></span></footer>
+  </section>
+  <div class="outro"><span id="scope"></span> <a id="install" href="https://github.com/fhawktuo/mtable#快速开始" rel="noreferrer"></a></div>
+</main>
+<dialog><form method="dialog">
+  <h2 id="question"></h2>
+  <div class="buttons"><button id="cancel" value="cancel" autofocus></button><button id="confirm" class="primary" value="reset"></button></div>
+</form></dialog>
+</body>
+</html>
