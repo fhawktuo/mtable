@@ -25,8 +25,8 @@ mt-notify = { path = "crates/mt-notify" }
 # multipart：导入上传文件（合同 API-M5 §1.1）
 axum = { version = "0.8.9", features = ["multipart"] }
 tokio = { version = "1.54", features = ["macros", "rt-multi-thread", "signal", "time", "net"] }
-# macros：sqlx::migrate! 宏与编译期校验的 query!（D5）；只开 migrate 不会带上宏。
-sqlx = { version = "0.8.6", default-features = false, features = ["runtime-tokio", "postgres", "uuid", "json", "chrono", "migrate", "macros"] }
+# SQLx 的类型和迁移功能只启用 PostgreSQL 驱动，具体配置见 mt-db/sqlx。
+sqlx = { package = "mt-sqlx-postgres", path = "crates/mt-db/sqlx" }
 uuid = { version = "1.26", features = ["v7", "v4", "serde"] }
 serde = { version = "1", features = ["derive"] }
 chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
@@ -57,7 +57,7 @@ tokio-util = { version = "0.7", features = ["io"] }
 # M5 存储：字节块
 bytes = "1"
 # M5 导入：读 CSV / TSV（RFC 4180 的引号规则）、读 XLSX、老文件按 GB18030 解码
-calamine = "0.28"
+calamine = "0.41"
 encoding_rs = "0.8"
 # S3 兼容对象存储（API-M9）：只要 AWS 协议，不带 azure/gcp/fs。它自带的是 reqwest 0.13，
 # TLS / 签名都走 rustls + ring（和 webhook、LDAP 一套，不拖 aws-lc 的 C 编译）；具体 feature 在 mt-storage 里拼

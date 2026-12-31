@@ -1,0 +1,23 @@
+[package]
+name = "mt-sqlx-postgres"
+version.workspace = true
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "mt-db 使用的 PostgreSQL 专用 SQLx 配置"
+
+[lib]
+path = "lib.rs"
+
+# SQLx 0.8 的跨驱动类型和迁移 feature 会让 Cargo.lock 解析未使用的
+# MySQL（含 rsa）和 SQLite。只在 PostgreSQL 上开启，并保持各组件版本一致。
+[dependencies]
+sqlx = { version = "=0.8.6", default-features = false, features = ["runtime-tokio", "postgres", "macros"] }
+sqlx-core = { version = "=0.8.6", features = ["migrate"] }
+sqlx-macros = { version = "=0.8.6", features = ["migrate"] }
+sqlx-postgres = { version = "=0.8.6", features = ["uuid", "json", "chrono", "migrate"] }
+
+# query! 在宿主机上编译，类型支持要与目标平台一致。
+[build-dependencies]
+sqlx-postgres = { version = "=0.8.6", features = ["uuid", "json", "chrono"] }

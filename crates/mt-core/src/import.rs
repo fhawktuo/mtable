@@ -597,33 +597,13 @@ fn too_large_rows(limit: i64) -> AppError {
     .with_details(serde_json::json!({ "rows": null, "limit": limit, "kind": "rows" }))
 }
 
-/// 电子表格用 _x000D_ 表示回车，字面量 _x000D_ 会写成 _x005F_x000D_。
-/// 只扫描输入一次，避免把已经还原的字面量再解释成换行。
-fn xlsx_text(s: &str) -> Option<String> {
-    if !s.contains("_x") {
-        return cell(s);
-    }
-    static ESCAPE: std::sync::LazyLock<regex::Regex> =
-        std::sync::LazyLock::new(|| regex::Regex::new(r"_x(000[DdAa9]|005[Ff])_").unwrap());
-    Some(
-        ESCAPE
-            .replace_all(s, |m: &regex::Captures<'_>| match &m[1] {
-                "000D" | "000d" => "\r",
-                "000A" | "000a" => "\n",
-                "0009" => "\t",
-                _ => "_",
-            })
-            .into_owned(),
-    )
-}
-
 fn xlsx_cell(d: &Data) -> Option<String> {
     match d {
         Data::Empty => None,
         Data::Int(i) => Some(i.to_string()),
         Data::Float(f) => Some(fmt_float(*f)),
-        Data::String(s) => xlsx_text(s),
-        Data::DateTimeIso(s) | Data::DurationIso(s) => cell(s),
+        // calamine 已还原 Excel 转义，再解码会把字面量 _x000D_ 误转成回车。
+        Data::String(s) | Data::DateTimeIso(s) | Data::DurationIso(s) => cell(s),
         Data::Bool(b) => Some(b.to_string()),
         Data::DateTime(edt) => {
             // calamine 保存了工作簿的 1900/1904 日期系统，不能取出序列数后猜原点。

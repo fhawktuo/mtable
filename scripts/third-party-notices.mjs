@@ -103,7 +103,7 @@ for (const id of ids) {
     // 同一上游仓库根目录的 MIT 许可，分别随 @ant-design/icons 和 react 发布。
     const sibling = name === '@ant-design/icons-svg' ? '@ant-design/icons' : 'react';
     include(label + ' / upstream LICENSE', read(join(modules, sibling, 'LICENSE')));
-  } else if (id === 'cargo asn1-rs-impl@0.2.0' || id === 'cargo atoi_simd@0.16.1') {
+  } else if (id === 'cargo asn1-rs-impl@0.2.0') {
     include(label + ' / Apache-2.0 option', read('LICENSE'));
   } else {
     throw new Error('缺少许可原文，请人工核对 ' + id);

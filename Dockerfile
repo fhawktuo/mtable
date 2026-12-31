@@ -26,6 +26,7 @@ COPY Cargo.toml Cargo.lock ./
 COPY .cargo/config.toml .cargo/config.toml
 COPY crates/mt-core/Cargo.toml   crates/mt-core/Cargo.toml
 COPY crates/mt-db/Cargo.toml     crates/mt-db/Cargo.toml
+COPY crates/mt-db/sqlx/         crates/mt-db/sqlx/
 COPY crates/mt-auth/Cargo.toml   crates/mt-auth/Cargo.toml
 COPY crates/mt-storage/Cargo.toml crates/mt-storage/Cargo.toml
 COPY crates/mt-flow/Cargo.toml   crates/mt-flow/Cargo.toml
