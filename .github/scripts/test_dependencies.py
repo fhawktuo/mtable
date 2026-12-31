@@ -43,6 +43,7 @@ class DependencyPolicy(unittest.TestCase):
                 return {"data": {"createCommitOnBranch": {"commit": {"oid": "notice"}}}}
             return {"merged": True}
         return {
+            "branches/main": {"commit": {"sha": "base"}},
             "pulls/7": self.pr, "commits/head": self.update, "commits/notice": self.follow,
             f"contents/{dep.NOTICE}?ref=base": {"content": base64.b64encode(self.raw)},
             f"contents/{dep.NOTICE}?ref=notice": {"content": base64.b64encode(self.changed)},
@@ -68,6 +69,59 @@ class DependencyPolicy(unittest.TestCase):
                 self.reconcile()
             self.update["files"].pop()
         self.assertFalse(self.writes)
+
+    def test_workspace_member_update(self):
+        # Same dependency in multiple member manifests, as in the base64 PR.
+        members = ["api", "db", "flow", "notify", "worker"]
+        for member in members:
+            self.update["files"].append(dict(filename=f"crates/mt-{member}/Cargo.toml", status="modified"))
+
+        def contents(path):
+            version = "0.23" if path.endswith("?ref=head") else "0.22"
+            data = f'[dependencies]\nbase64 = "{version}"'.encode()
+            return dict(type="file", encoding="base64", content=base64.b64encode(data))
+
+        with patch.dict(os.environ, GITHUB_SHA="other"), patch.object(dep, "api", side_effect=contents) as api:
+            self.assertEqual(dep.validate_commits(self.pr, [self.update], "app[bot]"), "base")
+            self.assertEqual(api.call_count, len(members) * 2)
+
+    def test_manifest_changes_are_version_only(self):
+        def shape(version, extra=""):
+            raw = f'[dependencies]\nfoo = {{ version = "{version}", features = ["fs"] }}\n{extra}'
+            return dep.cargo_shape(raw.encode(), False)
+
+        self.assertEqual(shape("0.22"), shape("0.23"))
+        for extra in ('bar = "1"', '[package]\nbuild = "run.rs"', '[features]\ndefault = ["bar"]'):
+            self.assertNotEqual(shape("0.22"), shape("0.23", extra))
+        self.assertNotEqual(shape("0.22"), dep.cargo_shape(
+            b'[dependencies]\nfoo = { version = "0.23", features = ["net"] }', False))
+        self.assertEqual(dep.cargo_shape(b'[workspace.dependencies]\nfoo = "1"', True),
+                         dep.cargo_shape(b'[workspace.dependencies]\nfoo = "2"', True))
+        self.assertNotEqual(dep.cargo_shape(b'[workspace.package]\nversion = "1"', True),
+                            dep.cargo_shape(b'[workspace.package]\nversion = "2"', True))
+
+    def test_untrusted_paths_and_new_members_still_require_review(self):
+        for path in ("crates/mt-new/Cargo.toml", "crates/mt-api/src/lib.rs", "../Cargo.toml",
+                     "crates/mt-api/other/Cargo.toml", "crates/mt-api/../../Cargo.toml"):
+            change = dict(filename=path, status="modified")
+            with self.assertRaises(dep.Review):
+                dep.validate_commits(self.pr, [{**self.update, "files": self.update["files"] + [change]}],
+                                     "app[bot]")
+        with patch.object(dep, "api") as api:
+            api.return_value = dict(type="file", encoding="base64",
+                                    content=base64.b64encode(b'[package]\nbuild = "run.rs"'))
+            with patch.dict(os.environ, GITHUB_SHA="base"), self.assertRaises(dep.Review):
+                dep.check_manifest("crates/mt-api/Cargo.toml", "base", "head")
+
+    def test_failed_review_is_not_rebased_on_unrelated_pushes(self):
+        self.update["parents"][0]["sha"] = "old"
+        self.pr["labels"] = [{"name": dep.REVIEW}]
+        with patch.object(dep, "run_for", side_effect=dep.Review("failed")), self.assertRaises(dep.Review):
+            dep.reconcile(self.pr, "base", True)
+        self.assertFalse(self.writes)
+        with self.assertRaises(dep.Wait):
+            self.reconcile()
+        self.assertEqual([p for p, _ in self.writes], ["issues/7/comments"])
 
     def test_unsigned_or_human_commits_never_merge(self):
         for change in (dict(author={"login": "other"}), dict(commit={"verification": {"verified": False}})):
@@ -154,6 +208,44 @@ class DependencyPolicy(unittest.TestCase):
                 check(run, jobs)
         with self.assertRaises(dep.Wait):
             check({**run, "status": "in_progress"}, good)
+
+    def test_behind_pr_with_old_snapshot_is_synchronized_once(self):
+        self.pr["base"]["sha"] = "old"
+        self.pr["mergeable_state"] = "behind"
+        self.pr["labels"] = [{"name": dep.REVIEW}]
+        self.update["parents"][0]["sha"] = "old"
+
+        def queue(path, **kwargs):
+            if path == "":
+                return {"allow_auto_merge": True}
+            if path.startswith("pulls?"):
+                return [self.pr]
+            if path.startswith("issues/7/comments?") and self.writes:
+                return [{"user": {"login": "app[bot]"}, "body": self.writes[0][1]["body"]}]
+            return self.respond(path, **kwargs)
+
+        with patch.object(dep, "api", side_effect=queue), patch.dict(os.environ, APPLY="true"), \
+                patch.object(dep, "run_for"), patch("builtins.print"):
+            dep.main()
+            dep.main()
+        self.assertEqual([path for path, _ in self.writes], ["issues/7/comments"])
+        self.assertTrue(self.writes[0][1]["body"].startswith("@dependabot rebase"))
+
+    def test_live_main_advancing_during_validation_stops_writes(self):
+        def advanced(path, **kwargs):
+            if path == "branches/main":
+                return {"commit": {"sha": "new"}}
+            return self.respond(path, **kwargs)
+
+        with patch.object(dep, "api", side_effect=advanced):
+            with self.assertRaisesRegex(dep.Wait, "main advanced"):
+                self.reconcile()
+            with self.assertRaisesRegex(dep.Wait, "main advanced"):
+                self.reconcile(self.changed)
+            self.update["parents"][0]["sha"] = "old"
+            with self.assertRaisesRegex(dep.Wait, "main advanced"):
+                self.reconcile()
+        self.assertFalse(self.writes)
 
     def test_refresh_before_writes(self):
         for changed in ({"draft": True}, {"head": {"sha": "other"}},

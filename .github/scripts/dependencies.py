@@ -5,7 +5,9 @@ import json
 import os
 import re
 import subprocess
+import tomllib
 import zipfile
+from pathlib import Path
 from urllib.parse import urlencode
 
 BOT = "dependabot[bot]"
@@ -17,6 +19,12 @@ CHECKS = {
     "build (amd64, ubuntu-22.04)", "build (arm64, ubuntu-22.04-arm)",
 }
 LIMIT = 2 * 1024 * 1024
+ROOT = Path(__file__).resolve().parents[2]
+# The trusted checkout defines the workspace, never a path supplied by a PR.
+CARGO_MANIFESTS = {"Cargo.toml"} | {
+    p.relative_to(ROOT).as_posix() for p in ROOT.glob("crates/mt-*/Cargo.toml")
+    if p.is_file() and not p.is_symlink()
+}
 
 
 class Review(Exception):
@@ -49,6 +57,38 @@ def api(path, *, app=False, body=None, method="POST", raw=False):
     return data if raw else json.loads(data or "null")
 
 
+def cargo_shape(data, workspace):
+    """Compare parsed manifests while ignoring only dependency version values."""
+    try:
+        manifest = tomllib.loads(data.decode("utf-8"))
+    except ValueError as exc:
+        raise Review("unreadable Cargo manifest") from exc
+    tables = manifest.get("workspace", {}) if workspace else manifest
+    require(isinstance(tables, dict), "invalid Cargo workspace")
+    for section in ("dependencies", "build-dependencies", "dev-dependencies"):
+        deps = tables.get(section, {})
+        require(isinstance(deps, dict), "invalid Cargo dependency table")
+        for name, spec in deps.items():
+            entry, key = (spec, "version") if isinstance(spec, dict) else (deps, name)
+            value = entry.get(key)
+            if isinstance(value, str) and re.fullmatch(r"[=~^]?\d+(?:\.\d+){0,2}", value):
+                entry[key] = None
+    return manifest
+
+
+def check_manifest(path, parent, head):
+    def read(sha):
+        if sha == os.environ.get("GITHUB_SHA"):
+            return (ROOT / path).read_bytes()
+        doc = api(f"contents/{path}?ref={sha}")
+        require(doc.get("encoding") == "base64" and doc["type"] == "file", "unexpected manifest")
+        return base64.b64decode(doc["content"])
+
+    workspace = path == "Cargo.toml"
+    require(cargo_shape(read(parent), workspace) == cargo_shape(read(head), workspace),
+            "Cargo changes beyond dependency versions")
+
+
 def validate_commits(pr, commits, app_login):
     """One signed Dependabot update, optionally followed by our own single-file commit."""
     require(len(commits) in (1, 2) and len(commits) == pr["commits"], "additional commits")
@@ -60,8 +100,8 @@ def validate_commits(pr, commits, app_login):
             and (first["committer"] or {}).get("login") == "web-flow", "unexpected signer")
     paths = {item["filename"] for item in first["files"]}
     branch = pr["head"]["ref"]
-    allowed = (branch.startswith("dependabot/cargo/") and "Cargo.lock" in paths
-               and paths <= {"Cargo.toml", "Cargo.lock"}) or (
+    cargo = branch.startswith("dependabot/cargo/")
+    allowed = (cargo and "Cargo.lock" in paths and paths - {"Cargo.lock"} <= CARGO_MANIFESTS) or (
         branch.startswith("dependabot/npm_and_yarn/web/") and "web/pnpm-lock.yaml" in paths
         and paths <= {"web/package.json", "web/pnpm-lock.yaml"})
     require(allowed and all(f["status"] == "modified" for f in first["files"]),
@@ -74,7 +114,11 @@ def validate_commits(pr, commits, app_login):
                 and [(f["filename"], f["status"]) for f in last["files"]] == [(NOTICE, "modified")],
                 "unexpected follow-up commit")
     require(commits[-1]["sha"] == pr["head"]["sha"], "unexpected head")
-    return first["parents"][0]["sha"]
+    parent = first["parents"][0]["sha"]
+    if cargo:
+        for path in sorted(paths - {"Cargo.lock"}):
+            check_manifest(path, parent, first["sha"])
+    return parent
 
 
 def read_notice(data):
@@ -167,10 +211,13 @@ def write_notice(pr, data):
 def current(pr, base):
     latest = api(f"pulls/{pr['number']}")
     if (latest["state"] != "open" or latest["draft"] or latest["base"]["ref"] != "main"
-            or latest["head"]["sha"] != pr["head"]["sha"] or
-            latest["head"]["ref"] != pr["head"]["ref"] or latest["base"]["sha"] != base
+            or latest["head"]["sha"] != pr["head"]["sha"]
+            or latest["head"]["ref"] != pr["head"]["ref"]
+            or latest["base"]["sha"] != pr["base"]["sha"]
             or {x["name"] for x in latest["labels"]} != {x["name"] for x in pr["labels"]}):
         raise Wait("PR changed during validation")
+    if api("branches/main")["commit"]["sha"] != base:
+        raise Wait("main advanced during validation")
     return latest
 
 
@@ -191,6 +238,10 @@ def reconcile(pr, base, apply):
     if pr["mergeable"] is False:
         raise Review("merge conflict")
     if parent != base:
+        if REVIEW in labels:
+            # A failed compatibility check needs a fix, not another rebase on
+            # every unrelated push. A green rerun can re-enter the queue.
+            run_for("release", branch, head, "pull_request", CHECKS)
         # Ask only the dependency bot to recreate its own signed commit. Never
         # force-push, resolve conflicts or post the command twice on one head.
         marker = f"<!-- dependency-sync:{head} -->"
@@ -264,7 +315,9 @@ def main():
     for item in prs:
         number = item["number"]
         pr = api(f"pulls/{number}")
-        if not eligible(pr, repo) or pr["base"]["sha"] != base:
+        # base.sha can still point at the original snapshot on a behind PR.
+        # reconcile compares the signed parent to the live main branch instead.
+        if not eligible(pr, repo):
             continue
         try:
             outcome = reconcile(pr, base, apply)
