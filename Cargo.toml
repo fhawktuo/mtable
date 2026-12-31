@@ -51,7 +51,7 @@ rand = "0.10"
 # M4 实时：SSE 的流（BroadcastStream 要 sync 特性）
 tokio-stream = { version = "0.1", features = ["sync"] }
 # M5 导出：写 XLSX（在内存里拼好，再交给存储层落盘）
-rust_xlsxwriter = { version = "0.105", features = ["constant_memory"] }
+rust_xlsxwriter = { version = "0.107", features = ["constant_memory"] }
 # M5 导出：把文件按流回给浏览器（ReaderStream）
 tokio-util = { version = "0.7", features = ["io"] }
 # M5 存储：字节块

@@ -188,7 +188,7 @@ cargo regex@1.13.2                                  MIT OR Apache-2.0
 cargo reqwest@0.12.28                               MIT OR Apache-2.0
 cargo reqwest@0.13.5                                MIT OR Apache-2.0
 cargo ring@0.17.14                                  Apache-2.0 AND ISC
-cargo rust_xlsxwriter@0.105.0                       MIT OR Apache-2.0
+cargo rust_xlsxwriter@0.107.0                       MIT OR Apache-2.0
 cargo rusticata-macros@4.1.0                        MIT/Apache-2.0
 cargo rustix@1.1.6                                  Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
 cargo rustls-native-certs@0.8.5                     Apache-2.0 OR ISC OR MIT
@@ -9947,7 +9947,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 ============================================================================
-cargo rust_xlsxwriter@0.105.0 (MIT OR Apache-2.0) / LICENSE_Apache2.0
+cargo rust_xlsxwriter@0.107.0 (MIT OR Apache-2.0) / LICENSE_Apache2.0
 
 Apache License
                            Version 2.0, January 2004
@@ -10152,7 +10152,7 @@ Apache License
    limitations under the License.
 
 ============================================================================
-cargo rust_xlsxwriter@0.105.0 (MIT OR Apache-2.0) / LICENSE_MIT
+cargo rust_xlsxwriter@0.107.0 (MIT OR Apache-2.0) / LICENSE_MIT
 
 MIT License
 
