@@ -131,7 +131,7 @@ cargo indexmap@2.14.2                               Apache-2.0 OR MIT
 cargo ipnet@2.12.3                                  MIT OR Apache-2.0
 cargo itertools@0.15.0                              MIT OR Apache-2.0
 cargo itoa@1.0.19                                   MIT OR Apache-2.0
-cargo jsonrepair-rs@0.2.9                           MIT
+cargo jsonrepair-rs@0.2.10                          MIT
 cargo lazy_static@1.5.1                             MIT OR Apache-2.0
 cargo lber@0.5.1                                    MIT
 cargo ldap3@0.12.1                                  MIT/Apache-2.0
@@ -6804,7 +6804,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ============================================================================
-cargo jsonrepair-rs@0.2.9 (MIT) / LICENSE
+cargo jsonrepair-rs@0.2.10 (MIT) / LICENSE
 
 MIT License
 
