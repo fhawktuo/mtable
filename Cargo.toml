@@ -32,7 +32,7 @@ serde = { version = "1", features = ["derive"] }
 chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
 # IANA 时区库：日期的「今天 / 本周 / 本月」要按请求方时区划分日界
 chrono-tz = "0.10"
-tower-http = { version = "0.6", default-features = false, features = ["fs"] }
+tower-http = { version = "0.7", default-features = false, features = ["fs"] }
 serde_json = "1"
 # Webhook 签名：HMAC-SHA256
 hmac = "0.12"
@@ -46,7 +46,7 @@ tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 dotenvy = "0.15"
 # M4：密码哈希（argon2id）+ 随机令牌
-argon2 = "0.5"
+argon2 = "0.6"
 rand = "0.8"
 # M4 实时：SSE 的流（BroadcastStream 要 sync 特性）
 tokio-stream = { version = "0.1", features = ["sync"] }

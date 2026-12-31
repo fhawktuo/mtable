@@ -6,8 +6,8 @@ License expressions are from package metadata. Some upstream distributions
 contain additional terms for individual files or bundled components.
 
 Scope
-  mt-server for x86_64-unknown-linux-gnu — 264 Cargo packages including build dependencies
-  Web and report — 113 production npm packages plus Tailwind CSS, Vite and Rolldown
+  mt-server for x86_64-unknown-linux-gnu — 271 Cargo packages including build dependencies
+  Web and report — 107 production npm packages plus Tailwind CSS, Vite and Rolldown
 
 This inventory may include code removed during compilation or bundling.
 Rust standard library contributors retain their copyrights. The library is
@@ -20,11 +20,11 @@ Package index
 cargo aho-corasick@1.1.5                            Unlicense OR MIT
 cargo allocator-api2@0.2.22                         MIT OR Apache-2.0
 cargo arc-swap@1.9.5                                MIT OR Apache-2.0
-cargo argon2@0.5.3                                  MIT OR Apache-2.0
+cargo argon2@0.6.0                                  MIT OR Apache-2.0
 cargo asn1-rs-derive@0.6.0                          MIT OR Apache-2.0
 cargo asn1-rs-impl@0.2.0                            MIT/Apache-2.0
 cargo asn1-rs@0.7.2                                 MIT OR Apache-2.0
-cargo async-trait@0.1.92                            MIT OR Apache-2.0
+cargo async-trait@0.1.95                            MIT OR Apache-2.0
 cargo atoi@2.0.0                                    MIT
 cargo atoi_simd@0.18.1                              MIT OR Apache-2.0
 cargo atomic-waker@1.1.2                            Apache-2.0 OR MIT
@@ -35,7 +35,7 @@ cargo base64@0.22.1                                 MIT OR Apache-2.0
 cargo base64@0.23.1                                 MIT OR Apache-2.0
 cargo base64ct@1.8.3                                Apache-2.0 OR MIT
 cargo bitflags@2.13.2                               MIT OR Apache-2.0
-cargo blake2@0.10.6                                 MIT OR Apache-2.0
+cargo blake2@0.11.0                                 MIT OR Apache-2.0
 cargo block-buffer@0.10.4                           MIT OR Apache-2.0
 cargo block-buffer@0.12.3                           MIT OR Apache-2.0
 cargo bumpalo@3.20.4                                MIT OR Apache-2.0
@@ -47,9 +47,11 @@ cargo cfb@0.17.0                                    MIT
 cargo cfg-if@1.0.5                                  MIT OR Apache-2.0
 cargo chacha20@0.10.2                               MIT OR Apache-2.0
 cargo chrono-tz@0.10.4                              MIT OR Apache-2.0
-cargo chrono@0.4.45                                 MIT OR Apache-2.0
+cargo chrono@0.4.46                                 MIT OR Apache-2.0
+cargo cmov@0.5.4                                    Apache-2.0 OR MIT
 cargo codepage@0.1.3                                Apache-2.0 OR MIT
 cargo constant_time_eq@0.6.2                        CC0-1.0 OR MIT-0 OR Apache-2.0
+cargo core_detect@1.0.0                             MIT/Apache-2.0
 cargo cpufeatures@0.2.17                            MIT OR Apache-2.0
 cargo cpufeatures@0.3.2                             MIT OR Apache-2.0
 cargo crc-catalog@2.5.0                             MIT OR Apache-2.0
@@ -60,6 +62,7 @@ cargo crossbeam-queue@0.3.14                        MIT OR Apache-2.0
 cargo crossbeam-utils@0.8.23                        MIT OR Apache-2.0
 cargo crypto-common@0.1.7                           MIT OR Apache-2.0
 cargo crypto-common@0.2.2                           MIT OR Apache-2.0
+cargo ctutils@0.4.9                                 Apache-2.0 OR MIT
 cargo data-encoding@2.11.1                          MIT
 cargo debug_unsafe@0.1.4                            MIT OR Apache-2.0
 cargo der-parser@10.0.0                             MIT OR Apache-2.0
@@ -69,7 +72,7 @@ cargo digest@0.11.3                                 MIT OR Apache-2.0
 cargo displaydoc@0.2.7                              MIT OR Apache-2.0
 cargo dotenvy@0.15.7                                MIT
 cargo either@1.19.0                                 MIT OR Apache-2.0
-cargo encoding_rs@0.8.35                            (Apache-2.0 OR MIT) AND BSD-3-Clause
+cargo encoding_rs@0.8.44                            (Apache-2.0 OR MIT) AND BSD-3-Clause
 cargo equivalent@1.0.3                              Apache-2.0 OR MIT
 cargo errno@0.3.15                                  MIT OR Apache-2.0
 cargo event-listener@5.4.2                          Apache-2.0 OR MIT
@@ -127,7 +130,7 @@ cargo indexmap@2.14.2                               Apache-2.0 OR MIT
 cargo ipnet@2.12.3                                  MIT OR Apache-2.0
 cargo itertools@0.15.0                              MIT OR Apache-2.0
 cargo itoa@1.0.19                                   MIT OR Apache-2.0
-cargo jsonrepair-rs@0.2.8                           MIT
+cargo jsonrepair-rs@0.2.9                           MIT
 cargo lazy_static@1.5.1                             MIT OR Apache-2.0
 cargo lber@0.5.1                                    MIT
 cargo ldap3@0.12.1                                  MIT/Apache-2.0
@@ -146,6 +149,7 @@ cargo mime_guess@2.0.5                              MIT
 cargo minimal-lexical@0.2.1                         MIT/Apache-2.0
 cargo mio@1.2.5                                     MIT
 cargo multer@3.1.0                                  MIT
+cargo multiversion_no_op@1.0.0                      Apache-2.0 OR MIT
 cargo nom@7.1.3                                     MIT
 cargo nu-ansi-term@0.50.3                           MIT
 cargo num-bigint@0.4.8                              MIT OR Apache-2.0
@@ -159,8 +163,9 @@ cargo openssl-probe@0.2.2                           MIT OR Apache-2.0
 cargo parking@2.2.1                                 Apache-2.0 OR MIT
 cargo parking_lot@0.12.5                            MIT OR Apache-2.0
 cargo parking_lot_core@0.9.12                       MIT OR Apache-2.0
-cargo password-hash@0.5.0                           MIT OR Apache-2.0
+cargo password-hash@0.6.1                           MIT OR Apache-2.0
 cargo percent-encoding@2.3.2                        MIT OR Apache-2.0
+cargo phc@0.6.1                                     Apache-2.0 OR MIT
 cargo phf@0.12.1                                    MIT
 cargo phf_shared@0.12.1                             MIT
 cargo pin-project-lite@0.2.19                       Apache-2.0 OR MIT
@@ -189,7 +194,7 @@ cargo rustls-native-certs@0.8.5                     Apache-2.0 OR ISC OR MIT
 cargo rustls-pki-types@1.16.0                       MIT OR Apache-2.0
 cargo rustls-platform-verifier@0.7.0                MIT OR Apache-2.0
 cargo rustls-webpki@0.103.17                        ISC
-cargo rustls@0.23.48                                Apache-2.0 OR ISC OR MIT
+cargo rustls@0.23.49                                Apache-2.0 OR ISC OR MIT
 cargo rustversion@1.0.23                            MIT OR Apache-2.0
 cargo ryu@1.0.23                                    Apache-2.0 OR BSL-1.0
 cargo scopeguard@1.2.0                              MIT OR Apache-2.0
@@ -204,6 +209,7 @@ cargo sharded-slab@0.1.7                            MIT
 cargo shlex@2.0.1                                   MIT OR Apache-2.0
 cargo signal-hook-registry@1.4.9                    MIT OR Apache-2.0
 cargo simd-adler32@0.3.10                           MIT
+cargo simdutf8@0.1.5                                MIT OR Apache-2.0
 cargo siphasher@1.0.4                               MIT OR Apache-2.0
 cargo slab@0.4.12                                   MIT
 cargo smallvec@1.16.6                               MIT OR Apache-2.0
@@ -236,17 +242,18 @@ cargo tokio-macros@2.7.2                            MIT
 cargo tokio-rustls@0.26.6                           MIT OR Apache-2.0
 cargo tokio-stream@0.1.19                           MIT
 cargo tokio-util@0.7.20                             MIT
-cargo tokio@1.54.1                                  MIT
+cargo tokio@1.55.1                                  MIT
 cargo tower-http@0.6.11                             MIT
+cargo tower-http@0.7.1                              MIT
 cargo tower-layer@0.3.3                             MIT
 cargo tower-service@0.3.3                           MIT
 cargo tower@0.5.3                                   MIT
-cargo tracing-attributes@0.1.31                     MIT
+cargo tracing-attributes@0.1.32                     MIT
 cargo tracing-core@0.1.36                           MIT
 cargo tracing-log@0.2.0                             MIT
 cargo tracing-serde@0.2.1                           MIT
-cargo tracing-subscriber@0.3.23                     MIT
-cargo tracing@0.1.44                                MIT
+cargo tracing-subscriber@0.3.24                     MIT
+cargo tracing@0.1.45                                MIT
 cargo try-lock@0.2.5                                MIT
 cargo typed-path@0.13.0                             MIT OR Apache-2.0
 cargo typenum@1.20.1                                MIT OR Apache-2.0
@@ -259,7 +266,7 @@ cargo untrusted@0.9.0                               ISC
 cargo url@2.5.9                                     MIT OR Apache-2.0
 cargo utf8_iter@1.1.0                               Apache-2.0 OR MIT
 cargo utf_types@1.0.0                               Apache-2.0 OR MIT
-cargo uuid@1.26.1                                   Apache-2.0 OR MIT
+cargo uuid@1.30.1                                   Apache-2.0 OR MIT
 cargo version_check@0.9.5                           MIT/Apache-2.0
 cargo want@0.3.2                                    MIT
 cargo web-time@1.1.0                                MIT OR Apache-2.0
@@ -369,20 +376,14 @@ npm d3-transition@3.0.2                             ISC
 npm d3-zoom@3.0.1                                   ISC
 npm dayjs@1.11.23                                   MIT
 npm echarts@6.1.0                                   Apache-2.0
-npm fast-equals@4.0.3                               MIT
 npm is-mobile@5.0.0                                 MIT
-npm js-tokens@4.0.0                                 MIT
 npm json2mq@0.2.0                                   MIT
-npm loose-envify@1.4.0                              MIT
-npm object-assign@4.1.1                             MIT
-npm prop-types@15.8.1                               MIT
 npm react-compiler-runtime@1.0.0                    MIT
 npm react-dom@19.3.1                                MIT
-npm react-draggable@4.7.2                           MIT
-npm react-grid-layout@2.4.0                         MIT
-npm react-is@16.13.1                                MIT
+npm react-draggable@5.0.0                           MIT
+npm react-grid-layout@3.1.0                         MIT
 npm react-is@19.3.1                                 MIT
-npm react-resizable@3.2.0                           MIT
+npm react-resizable@5.0.0                           MIT
 npm react-router@8.5.4                              MIT
 npm react@19.3.1                                    MIT
 npm rolldown@1.4.0                                  MIT
@@ -468,7 +469,7 @@ For more information, please refer to <http://unlicense.org/>
 
 ============================================================================
 cargo allocator-api2@0.2.22 (MIT OR Apache-2.0) / LICENSE-APACHE
-cargo async-trait@0.1.92 (MIT OR Apache-2.0) / LICENSE-APACHE
+cargo async-trait@0.1.95 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo constant_time_eq@0.6.2 (CC0-1.0 OR MIT-0 OR Apache-2.0) / LICENSE-APACHE
 cargo itoa@1.0.19 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo libc@0.2.191 (MIT OR Apache-2.0) / LICENSE-APACHE
@@ -484,6 +485,7 @@ cargo serde_derive@1.0.230 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo serde_json@1.0.157 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo serde_path_to_error@0.1.20 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo serde_urlencoded@0.7.1 (MIT/Apache-2.0) / LICENSE-APACHE
+cargo simdutf8@0.1.5 (MIT OR Apache-2.0) / LICENSE-Apache
 cargo syn@2.0.119 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo syn@3.0.10 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo sync_wrapper@1.0.3 (Apache-2.0) / LICENSE
@@ -675,7 +677,7 @@ END OF TERMS AND CONDITIONS
 
 ============================================================================
 cargo allocator-api2@0.2.22 (MIT OR Apache-2.0) / LICENSE-MIT
-cargo async-trait@0.1.92 (MIT OR Apache-2.0) / LICENSE-MIT
+cargo async-trait@0.1.95 (MIT OR Apache-2.0) / LICENSE-MIT
 cargo atomic-waker@1.1.2 (Apache-2.0 OR MIT) / LICENSE-MIT
 cargo displaydoc@0.2.7 (MIT OR Apache-2.0) / LICENSE-MIT
 cargo event-listener@5.4.2 (Apache-2.0 OR MIT) / LICENSE-MIT
@@ -734,7 +736,7 @@ DEALINGS IN THE SOFTWARE.
 
 ============================================================================
 cargo arc-swap@1.9.5 (MIT OR Apache-2.0) / LICENSE-APACHE
-cargo argon2@0.5.3 (MIT OR Apache-2.0) / LICENSE-APACHE
+cargo argon2@0.6.0 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo asn1-rs-derive@0.6.0 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo asn1-rs-impl@0.2.0 (MIT/Apache-2.0) / Apache-2.0 option
 cargo asn1-rs@0.7.2 (MIT OR Apache-2.0) / LICENSE-APACHE
@@ -744,14 +746,16 @@ cargo base64@0.22.1 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo base64@0.23.1 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo base64ct@1.8.3 (Apache-2.0 OR MIT) / LICENSE-APACHE
 cargo bitflags@2.13.2 (MIT OR Apache-2.0) / LICENSE-APACHE
-cargo blake2@0.10.6 (MIT OR Apache-2.0) / LICENSE-APACHE
+cargo blake2@0.11.0 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo block-buffer@0.10.4 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo block-buffer@0.12.3 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo bumpalo@3.20.4 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo cc@1.13.0 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo cfg-if@1.0.5 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo chacha20@0.10.2 (MIT OR Apache-2.0) / LICENSE-APACHE
+cargo cmov@0.5.4 (Apache-2.0 OR MIT) / LICENSE-APACHE
 cargo codepage@0.1.3 (Apache-2.0 OR MIT) / LICENSE-APACHE
+cargo core_detect@1.0.0 (MIT/Apache-2.0) / LICENSE-APACHE
 cargo cpufeatures@0.2.17 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo cpufeatures@0.3.2 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo crc-fast@1.8.2 (MIT OR Apache-2.0) / LICENSE-Apache
@@ -759,12 +763,13 @@ cargo crossbeam-queue@0.3.14 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo crossbeam-utils@0.8.23 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo crypto-common@0.1.7 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo crypto-common@0.2.2 (MIT OR Apache-2.0) / LICENSE-APACHE
+cargo ctutils@0.4.9 (Apache-2.0 OR MIT) / LICENSE-APACHE
 cargo der-parser@10.0.0 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo digest@0.10.7 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo digest@0.11.3 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo displaydoc@0.2.7 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo either@1.19.0 (MIT OR Apache-2.0) / LICENSE-APACHE
-cargo encoding_rs@0.8.35 ((Apache-2.0 OR MIT) AND BSD-3-Clause) / LICENSE-APACHE
+cargo encoding_rs@0.8.44 ((Apache-2.0 OR MIT) AND BSD-3-Clause) / LICENSE-APACHE
 cargo equivalent@1.0.3 (Apache-2.0 OR MIT) / LICENSE-APACHE
 cargo errno@0.3.15 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo event-listener@5.4.2 (Apache-2.0 OR MIT) / LICENSE-APACHE
@@ -795,6 +800,7 @@ cargo md-5@0.10.6 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo md-5@0.11.0 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo mime@0.3.18 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo minimal-lexical@0.2.1 (MIT/Apache-2.0) / LICENSE-APACHE
+cargo multiversion_no_op@1.0.0 (Apache-2.0 OR MIT) / LICENSE-APACHE
 cargo num-bigint@0.4.8 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo num-integer@0.1.47 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo num-traits@0.2.19 (MIT OR Apache-2.0) / LICENSE-APACHE
@@ -805,8 +811,9 @@ cargo openssl-probe@0.2.2 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo parking@2.2.1 (Apache-2.0 OR MIT) / LICENSE-APACHE
 cargo parking_lot@0.12.5 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo parking_lot_core@0.9.12 (MIT OR Apache-2.0) / LICENSE-APACHE
-cargo password-hash@0.5.0 (MIT OR Apache-2.0) / LICENSE-APACHE
+cargo password-hash@0.6.1 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo percent-encoding@2.3.2 (MIT OR Apache-2.0) / LICENSE-APACHE
+cargo phc@0.6.1 (Apache-2.0 OR MIT) / LICENSE-APACHE
 cargo regex-automata@0.4.19 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo regex-syntax@0.8.12 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo regex@1.13.2 (MIT OR Apache-2.0) / LICENSE-APACHE
@@ -815,7 +822,7 @@ cargo rusticata-macros@4.1.0 (MIT/Apache-2.0) / LICENSE-APACHE
 cargo rustix@1.1.6 (Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT) / LICENSE-APACHE
 cargo rustls-native-certs@0.8.5 (Apache-2.0 OR ISC OR MIT) / LICENSE-APACHE
 cargo rustls-platform-verifier@0.7.0 (MIT OR Apache-2.0) / LICENSE-APACHE
-cargo rustls@0.23.48 (Apache-2.0 OR ISC OR MIT) / LICENSE-APACHE
+cargo rustls@0.23.49 (Apache-2.0 OR ISC OR MIT) / LICENSE-APACHE
 cargo scopeguard@1.2.0 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo sha2@0.10.9 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo signal-hook-registry@1.4.9 (MIT OR Apache-2.0) / LICENSE-APACHE
@@ -833,7 +840,7 @@ cargo unicode-properties@0.1.5 ((MIT OR Apache-2.0) AND Unicode-3.0) / LICENSE-A
 cargo url@2.5.9 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo utf8_iter@1.1.0 (Apache-2.0 OR MIT) / LICENSE-APACHE
 cargo utf_types@1.0.0 (Apache-2.0 OR MIT) / LICENSE-APACHE
-cargo uuid@1.26.1 (Apache-2.0 OR MIT) / LICENSE-APACHE
+cargo uuid@1.30.1 (Apache-2.0 OR MIT) / LICENSE-APACHE
 cargo version_check@0.9.5 (MIT/Apache-2.0) / LICENSE-APACHE
 cargo x509-parser@0.18.1 (MIT OR Apache-2.0) / LICENSE-APACHE
 cargo zeroize@1.9.2 (Apache-2.0 OR MIT) / LICENSE-APACHE
@@ -1071,9 +1078,10 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ============================================================================
-cargo argon2@0.5.3 (MIT OR Apache-2.0) / LICENSE-MIT
+cargo argon2@0.6.0 (MIT OR Apache-2.0) / LICENSE-MIT
+cargo phc@0.6.1 (Apache-2.0 OR MIT) / LICENSE-MIT
 
-Copyright (c) 2021-2024 The RustCrypto Project Developers
+Copyright (c) 2021-2026 The RustCrypto Project Developers
 
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
@@ -1647,10 +1655,11 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ============================================================================
-cargo blake2@0.10.6 (MIT OR Apache-2.0) / LICENSE-MIT
+cargo blake2@0.11.0 (MIT OR Apache-2.0) / LICENSE-MIT
 
-Copyright (c) 2015-2016 The blake2-rfc Developers, Cesar Barros
+Copyright (c) 2017-2026 The RustCrypto Project Developers
 Copyright (c) 2017 Artyom Pavlov
+Copyright (c) 2015-2016 The blake2-rfc Developers, Cesar Barros
 
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
@@ -2151,7 +2160,7 @@ If the files date.c, newstrftime.3, and strftime.c are present, they
 contain material derived from BSD and use the BSD 3-clause license.
 
 ============================================================================
-cargo chrono@0.4.45 (MIT OR Apache-2.0) / LICENSE.txt
+cargo chrono@0.4.46 (MIT OR Apache-2.0) / LICENSE.txt
 
 Rust-chrono is dual-licensed under The MIT License [1] and
 Apache 2.0 License [2]. Copyright (c) 2014--2026, Kang Seonghoon and
@@ -2394,6 +2403,36 @@ limitations under the License.
 ~~~~
 
 ============================================================================
+cargo cmov@0.5.4 (Apache-2.0 OR MIT) / LICENSE-MIT
+cargo hybrid-array@0.4.16 (MIT OR Apache-2.0) / LICENSE-MIT
+
+Copyright (c) 2022-2026 The RustCrypto Project Developers
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+============================================================================
 cargo codepage@0.1.3 (Apache-2.0 OR MIT) / COPYRIGHT
 
 codepage is copyright 2018 Mozilla Foundation.
@@ -2408,7 +2447,8 @@ according to those terms.
 
 ============================================================================
 cargo codepage@0.1.3 (Apache-2.0 OR MIT) / LICENSE-MIT
-cargo encoding_rs@0.8.35 ((Apache-2.0 OR MIT) AND BSD-3-Clause) / LICENSE-MIT
+cargo encoding_rs@0.8.44 ((Apache-2.0 OR MIT) AND BSD-3-Clause) / LICENSE-MIT
+cargo multiversion_no_op@1.0.0 (Apache-2.0 OR MIT) / LICENSE-MIT
 cargo utf8_iter@1.1.0 (Apache-2.0 OR MIT) / LICENSE-MIT
 cargo utf_types@1.0.0 (Apache-2.0 OR MIT) / LICENSE-MIT
 
@@ -2580,6 +2620,35 @@ IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
 CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
 TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+============================================================================
+cargo core_detect@1.0.0 (MIT/Apache-2.0) / LICENSE-MIT
+
+Copyright (c) 2017-2020 The Rust Project Developers
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
 
 ============================================================================
 cargo cpufeatures@0.2.17 (MIT OR Apache-2.0) / LICENSE-MIT
@@ -3446,6 +3515,35 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ============================================================================
+cargo ctutils@0.4.9 (Apache-2.0 OR MIT) / LICENSE-MIT
+
+Copyright (c) 2025-2026 The RustCrypto Project Developers
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+============================================================================
 cargo data-encoding@2.11.1 (MIT) / LICENSE
 
 The MIT License (MIT)
@@ -4049,7 +4147,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ============================================================================
-cargo encoding_rs@0.8.35 ((Apache-2.0 OR MIT) AND BSD-3-Clause) / COPYRIGHT
+cargo encoding_rs@0.8.44 ((Apache-2.0 OR MIT) AND BSD-3-Clause) / COPYRIGHT
 
 encoding_rs is copyright Mozilla Foundation.
 
@@ -4070,7 +4168,7 @@ Test code within encoding_rs is dedicated to the Public Domain when so
 designated (see the individual files for PD/CC0-dedicated sections).
 
 ============================================================================
-cargo encoding_rs@0.8.35 ((Apache-2.0 OR MIT) AND BSD-3-Clause) / LICENSE-WHATWG
+cargo encoding_rs@0.8.44 ((Apache-2.0 OR MIT) AND BSD-3-Clause) / LICENSE-WHATWG
 
 Copyright © WHATWG (Apple, Google, Mozilla, Microsoft).
 
@@ -5996,38 +6094,9 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ============================================================================
-cargo hybrid-array@0.4.16 (MIT OR Apache-2.0) / LICENSE-MIT
-
-Copyright (c) 2022-2026 The RustCrypto Project Developers
-
-Permission is hereby granted, free of charge, to any
-person obtaining a copy of this software and associated
-documentation files (the "Software"), to deal in the
-Software without restriction, including without
-limitation the rights to use, copy, modify, merge,
-publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software
-is furnished to do so, subject to the following
-conditions:
-
-The above copyright notice and this permission notice
-shall be included in all copies or substantial portions
-of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
-ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
-TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
-PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
-SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
-IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-DEALINGS IN THE SOFTWARE.
-
-============================================================================
 cargo hyper-rustls@0.27.10 (Apache-2.0 OR ISC OR MIT) / LICENSE-ISC
 cargo rustls-native-certs@0.8.5 (Apache-2.0 OR ISC OR MIT) / LICENSE-ISC
-cargo rustls@0.23.48 (Apache-2.0 OR ISC OR MIT) / LICENSE-ISC
+cargo rustls@0.23.49 (Apache-2.0 OR ISC OR MIT) / LICENSE-ISC
 
 ISC License (ISC)
 Copyright (c) 2016, Joseph Birr-Pixton <jpixton@gmail.com>
@@ -6048,7 +6117,7 @@ THIS SOFTWARE.
 ============================================================================
 cargo hyper-rustls@0.27.10 (Apache-2.0 OR ISC OR MIT) / LICENSE-MIT
 cargo rustls-native-certs@0.8.5 (Apache-2.0 OR ISC OR MIT) / LICENSE-MIT
-cargo rustls@0.23.48 (Apache-2.0 OR ISC OR MIT) / LICENSE-MIT
+cargo rustls@0.23.49 (Apache-2.0 OR ISC OR MIT) / LICENSE-MIT
 
 Copyright (c) 2016 Joseph Birr-Pixton <jpixton@gmail.com>
 
@@ -6730,7 +6799,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ============================================================================
-cargo jsonrepair-rs@0.2.8 (MIT) / LICENSE
+cargo jsonrepair-rs@0.2.9 (MIT) / LICENSE
 
 MIT License
 
@@ -7407,6 +7476,25 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ============================================================================
+cargo multiversion_no_op@1.0.0 (Apache-2.0 OR MIT) / COPYRIGHT
+
+Copyright Mozilla Foundation
+
+Licensed under the Apache License (Version 2.0), or the MIT license,
+(the "Licenses") at your option. You may not use this file except in
+compliance with one of the Licenses. You may obtain copies of the
+Licenses at:
+
+   https://www.apache.org/licenses/LICENSE-2.0
+   https://opensource.org/licenses/MIT
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the Licenses is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the Licenses for the specific language governing permissions and
+limitations under the Licenses.
+
+============================================================================
 cargo nom@7.1.3 (MIT) / LICENSE
 
 Copyright (c) 2014-2019 Geoffroy Couprie
@@ -7502,9 +7590,9 @@ option. All files in the project carrying such notice may not be
 copied, modified, or distributed except according to those terms.
 
 ============================================================================
-cargo password-hash@0.5.0 (MIT OR Apache-2.0) / LICENSE-MIT
+cargo password-hash@0.6.1 (MIT OR Apache-2.0) / LICENSE-MIT
 
-Copyright (c) 2020-2023 RustCrypto Developers
+Copyright (c) 2020-2026 RustCrypto Developers
 
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
@@ -10695,6 +10783,30 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ============================================================================
+cargo simdutf8@0.1.5 (MIT OR Apache-2.0) / LICENSE-MIT
+cargo whoami@1.6.1 (Apache-2.0 OR BSL-1.0 OR MIT) / LICENSE_MIT
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+============================================================================
 cargo siphasher@1.0.4 (MIT OR Apache-2.0) / COPYING
 
 Copyright 2012-2016 The Rust Project Developers.
@@ -11462,7 +11574,7 @@ DEALINGS IN THE SOFTWARE.
 ============================================================================
 cargo tokio-stream@0.1.19 (MIT) / LICENSE
 cargo tokio-util@0.7.20 (MIT) / LICENSE
-cargo tokio@1.54.1 (MIT) / LICENSE
+cargo tokio@1.55.1 (MIT) / LICENSE
 
 MIT License
 
@@ -11488,6 +11600,7 @@ SOFTWARE.
 
 ============================================================================
 cargo tower-http@0.6.11 (MIT) / LICENSE
+cargo tower-http@0.7.1 (MIT) / LICENSE
 
 Copyright (c) 2019-2021 Tower Contributors
 
@@ -11547,12 +11660,12 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ============================================================================
-cargo tracing-attributes@0.1.31 (MIT) / LICENSE
+cargo tracing-attributes@0.1.32 (MIT) / LICENSE
 cargo tracing-core@0.1.36 (MIT) / LICENSE
 cargo tracing-log@0.2.0 (MIT) / LICENSE
 cargo tracing-serde@0.2.1 (MIT) / LICENSE
-cargo tracing-subscriber@0.3.23 (MIT) / LICENSE
-cargo tracing@0.1.44 (MIT) / LICENSE
+cargo tracing-subscriber@0.3.24 (MIT) / LICENSE
+cargo tracing@0.1.45 (MIT) / LICENSE
 
 Copyright (c) 2019 Tokio Contributors
 
@@ -12046,7 +12159,7 @@ Test code is dedicated to the Public Domain when so designated (see
 the individual files for PD/CC0-dedicated sections).
 
 ============================================================================
-cargo uuid@1.26.1 (Apache-2.0 OR MIT) / LICENSE-MIT
+cargo uuid@1.30.1 (Apache-2.0 OR MIT) / LICENSE-MIT
 
 Copyright (c) 2014 The Rust Project Developers
 Copyright (c) 2018 Ashley Mannix, Christopher Armstrong, Dylan DPC, Hunar Roop Kahlon
@@ -12415,29 +12528,6 @@ agreement.
 5.4. "Results" means any outcome obtained by computational analysis
 of Data, including for example machine learning models and models'
 insights.
-
-============================================================================
-cargo whoami@1.6.1 (Apache-2.0 OR BSL-1.0 OR MIT) / LICENSE_MIT
-
-MIT License
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
 
 ============================================================================
 cargo zerocopy@0.8.66 (BSD-2-Clause OR Apache-2.0 OR MIT) / LICENSE-APACHE
@@ -13926,31 +14016,6 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ============================================================================
-npm fast-equals@4.0.3 (MIT) / LICENSE
-
-MIT License
-
-Copyright (c) 2017 Tony Quetano
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-============================================================================
 npm is-mobile@5.0.0 (MIT) / README.md
 
 (MIT)
@@ -13963,106 +14028,6 @@ the Software without restriction, including without limitation the rights to
 use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
 of the Software, and to permit persons to whom the Software is furnished to do
 so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-============================================================================
-npm js-tokens@4.0.0 (MIT) / LICENSE
-
-The MIT License (MIT)
-
-Copyright (c) 2014, 2015, 2016, 2017, 2018 Simon Lydell
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-
-============================================================================
-npm loose-envify@1.4.0 (MIT) / LICENSE
-
-The MIT License (MIT)
-
-Copyright (c) 2015 Andres Suarez <zertosh@gmail.com>
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-
-============================================================================
-npm object-assign@4.1.1 (MIT) / license
-
-The MIT License (MIT)
-
-Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (sindresorhus.com)
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-
-============================================================================
-npm prop-types@15.8.1 (MIT) / LICENSE
-
-MIT License
-
-Copyright (c) 2013-present, Facebook, Inc.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
 
 The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
@@ -14105,7 +14070,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ============================================================================
-npm react-draggable@4.7.2 (MIT) / LICENSE
+npm react-draggable@5.0.0 (MIT) / LICENSE
 
 (MIT License)
 
@@ -14130,7 +14095,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ============================================================================
-npm react-grid-layout@2.4.0 (MIT) / LICENSE
+npm react-grid-layout@3.1.0 (MIT) / LICENSE
 
 The MIT License (MIT)
 
@@ -14155,32 +14120,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ============================================================================
-npm react-is@16.13.1 (MIT) / LICENSE
-
-MIT License
-
-Copyright (c) Facebook, Inc. and its affiliates.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-============================================================================
-npm react-resizable@3.2.0 (MIT) / LICENSE
+npm react-resizable@5.0.0 (MIT) / LICENSE
 
 The MIT License (MIT)
 

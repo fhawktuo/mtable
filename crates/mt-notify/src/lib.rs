@@ -322,7 +322,17 @@ impl<T: AsyncRead + AsyncWrite + Unpin + Send> SmtpIo for T {}
 async fn tls(stream: Box<dyn SmtpIo>, host: &str) -> Result<Box<dyn SmtpIo>, String> {
     let mut roots = rustls::RootCertStore::empty();
     roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
-    let config = rustls::ClientConfig::builder()
+    // 优先复用进程现有配置。SMTP 也可能在其他客户端初始化前独立运行。
+    let provider = rustls::crypto::CryptoProvider::get_default()
+        .cloned()
+        .unwrap_or_else(|| {
+            #[expect(deprecated, reason = "与工作区的 S3 和 LDAP 一致，使用 ring 后端")]
+            let ring = rustls::crypto::ring::default_provider();
+            ring.into()
+        });
+    let config = rustls::ClientConfig::builder_with_provider(provider)
+        .with_safe_default_protocol_versions()
+        .map_err(|_| "SMTP TLS 协议配置无效".to_string())?
         .with_root_certificates(roots)
         .with_no_client_auth();
     let name = rustls::pki_types::ServerName::try_from(host.to_string())
@@ -391,6 +401,15 @@ mod tests {
         io::{AsyncBufReadExt, BufReader},
         net::TcpListener,
     };
+
+    #[tokio::test]
+    async fn smtp_tls_rejects_plaintext_peer() {
+        let (stream, mut peer) = tokio::io::duplex(4096);
+        peer.write_all(b"220 SMTP ready\r\n").await.unwrap();
+        peer.shutdown().await.unwrap();
+        let result = tls(Box::new(stream), "smtp.example.org").await;
+        assert!(matches!(result, Err(message) if message == "SMTP TLS 握手失败"));
+    }
 
     #[tokio::test]
     async fn plain_smtp_sends_utf8_and_dot_stuffs_body() {

@@ -6,12 +6,9 @@
 
 pub mod directory;
 
-use argon2::{
-    Argon2, PasswordHash, PasswordHasher, PasswordVerifier,
-    password_hash::{SaltString, rand_core::OsRng},
-};
+use argon2::{Argon2, PasswordHash, PasswordHasher, PasswordVerifier};
 use mt_core::error::AppError;
-use rand::RngCore;
+use rand::{RngCore, rngs::OsRng};
 use sha2::{Digest, Sha256};
 
 /// 个人令牌明文的前缀（`Authorization: Bearer mt_…`）。
@@ -20,11 +17,10 @@ const TOKEN_BYTES: usize = 32;
 
 /// 哈希一个密码，返回 PHC 字符串。
 pub fn hash_password(password: &str) -> Result<String, AppError> {
-    let salt = SaltString::generate(&mut OsRng);
+    // argon2 0.6 由 PasswordHasher 为每次调用生成随机盐。
     Argon2::default()
-        .hash_password(password.as_bytes(), &salt)
+        .hash_password(password.as_bytes())
         .map(|h| h.to_string())
-        // password_hash::Error 没实现 std::error::Error，只能拼进消息
         .map_err(|e| AppError::internal(format!("密码哈希失败：{e}")))
 }
 
@@ -38,11 +34,12 @@ pub fn verify_password(password: &str, hash: &str) -> bool {
     }
 }
 
-/// 账号不存在时也跑一次哈希校验，让「邮箱不存在」和「密码不对」耗时一样。
+// 由 argon2 0.5.3 生成的公开测试向量，无对应账号。用它确保升级后仍执行完整校验。
+const DUMMY_HASH: &str = "$argon2id$v=19$m=19456,t=2,p=1$bXRhYmxlLXRlc3Qtc2FsdA$v1w07lpwo/oiKL4I8oskpSnOV3xPW3FYCanAOfOZDMM";
+
+/// 账号不存在时也跑一次哈希校验，丢弃结果。
 pub fn burn_a_hash(password: &str) {
-    // 一个格式合法的 PHC 串（随便什么盐都行），只用来耗时。
-    const DUMMY: &str = "$argon2id$v=19$m=19456,t=2,p=1$c29tZXNhbHRzb21lc2FsdA$UqJWZ0h6xFRlyl0l9d2Jq4t4x5c6v7b8n9m0a1b2c3d";
-    let _ = verify_password(password, DUMMY);
+    let _ = verify_password(password, DUMMY_HASH);
 }
 
 /// 生成一条令牌的明文（不带前缀）。
@@ -104,9 +101,17 @@ mod tests {
     use super::*;
 
     #[test]
+    fn verifies_pre_upgrade_password_hash() {
+        // 固定样例盐为 mtable-test-salt，使用旧版的默认参数。
+        assert!(verify_password("mtable-test-旧版", DUMMY_HASH));
+        assert!(!verify_password("mtable-test-其他", DUMMY_HASH));
+    }
+
+    #[test]
     fn password_round_trip() {
         let hash = hash_password("correct horse 一匹马").unwrap();
-        assert!(hash.starts_with("$argon2id$"), "{hash}");
+        assert!(hash.starts_with("$argon2id$v=19$m=19456,t=2,p=1$"));
+        assert_ne!(hash, hash_password("correct horse 一匹马").unwrap());
         assert!(verify_password("correct horse 一匹马", &hash));
         assert!(!verify_password("correct horse", &hash));
         assert!(!verify_password("x", ""));
