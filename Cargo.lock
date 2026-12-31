@@ -1244,9 +1244,9 @@ dependencies = [
 
 [[package]]
 name = "jsonrepair-rs"
-version = "0.2.9"
+version = "0.2.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "69e1d503ea858c5411bc14d574965587ea043df5c8df4695378a623aa7df1d29"
+checksum = "da9daf4be1a612a806c31532330f8c5e0de57ea4b43b546b9454f1f40a586faa"
 
 [[package]]
 name = "lazy_static"
