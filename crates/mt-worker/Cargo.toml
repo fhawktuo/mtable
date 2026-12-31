@@ -28,13 +28,13 @@ tracing.workspace = true
 # 钉钉机器人加签：HMAC-SHA256 → base64
 hmac.workspace = true
 sha2.workspace = true
-base64 = "0.22"
+base64 = "0.23"
 tokio-rustls.workspace = true
 webpki-roots.workspace = true
 rustls.workspace = true
 
 [dev-dependencies]
-base64 = "0.22"
+base64 = "0.23"
 mt-db = { workspace = true, features = ["testing"] }
 sqlx.workspace = true
 tokio = { workspace = true, features = ["macros", "rt", "sync", "time", "net", "io-util"] }

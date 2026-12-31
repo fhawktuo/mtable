@@ -17,7 +17,7 @@ reqwest.workspace = true
 tokio.workspace = true
 uuid.workspace = true
 ring.workspace = true
-base64 = "0.22"
+base64 = "0.23"
 # 修模型输出的常见格式问题：代码围栏、截断、单引号、末尾逗号
 jsonrepair-rs = "0.2.8"
 # llm_call.task_key = sha256(instructions + 候选路径)
