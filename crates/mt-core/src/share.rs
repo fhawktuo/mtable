@@ -5,7 +5,7 @@
 //! 这一层零 IO：HMAC、base64url、校验规则都是纯函数，可以单测。
 
 use chrono::{DateTime, Duration, Utc};
-use hmac::{Hmac, Mac};
+use hmac::{Hmac, KeyInit, Mac};
 use serde::{Deserialize, Serialize};
 use sha2::Sha256;
 use uuid::Uuid;

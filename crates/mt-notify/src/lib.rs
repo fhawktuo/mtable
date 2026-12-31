@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use base64::Engine as _;
 use chrono::Utc;
-use hmac::{Hmac, Mac};
+use hmac::{Hmac, KeyInit, Mac};
 use mt_core::settings::{NotificationSettings, SmtpSecurity};
 use reqwest::Client;
 use serde_json::{Value, json};

@@ -866,7 +866,7 @@ version = "0.12.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7b5f8eb2ad728638ea2c7d47a21db23b7b58a72ed6a38256b8a1849f15fbbdf7"
 dependencies = [
- "hmac",
+ "hmac 0.12.1",
 ]
 
 [[package]]
@@ -876,6 +876,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6c49c37c09c17a53d937dfbb742eb3a961d65a994e6bcdcf37e7399d0cc8ab5e"
 dependencies = [
  "digest 0.10.7",
+]
+
+[[package]]
+name = "hmac"
+version = "0.13.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6303bc9732ae41b04cb554b844a762b4115a61bfaa81e3e83050991eeb56863f"
+dependencies = [
+ "digest 0.11.3",
 ]
 
 [[package]]
@@ -1431,7 +1440,7 @@ dependencies = [
  "serde",
  "serde_json",
  "serde_path_to_error",
- "sha2",
+ "sha2 0.11.3",
  "syn 2.0.119",
  "tokio",
  "tokio-stream",
@@ -1450,9 +1459,9 @@ dependencies = [
  "argon2",
  "ldap3",
  "mt-core",
- "rand 0.8.8",
+ "rand 0.10.5",
  "serde",
- "sha2",
+ "sha2 0.11.3",
  "tokio",
  "uuid",
 ]
@@ -1466,12 +1475,12 @@ dependencies = [
  "chrono",
  "chrono-tz",
  "encoding_rs",
- "hmac",
+ "hmac 0.13.0",
  "regex",
  "rust_xlsxwriter",
  "serde",
  "serde_json",
- "sha2",
+ "sha2 0.11.3",
  "url",
  "uuid",
 ]
@@ -1485,7 +1494,7 @@ dependencies = [
  "chrono",
  "chrono-tz",
  "futures",
- "hmac",
+ "hmac 0.13.0",
  "mt-auth",
  "mt-core",
  "mt-sqlx-postgres",
@@ -1494,7 +1503,7 @@ dependencies = [
  "regex",
  "serde",
  "serde_json",
- "sha2",
+ "sha2 0.11.3",
  "tempfile",
  "tokio",
  "tracing",
@@ -1515,7 +1524,7 @@ dependencies = [
  "ring",
  "serde",
  "serde_json",
- "sha2",
+ "sha2 0.11.3",
  "tokio",
  "tracing",
  "uuid",
@@ -1527,13 +1536,13 @@ version = "0.1.0"
 dependencies = [
  "base64 0.23.1",
  "chrono",
- "hmac",
+ "hmac 0.13.0",
  "mt-core",
  "reqwest 0.12.28",
  "ring",
  "rustls",
  "serde_json",
- "sha2",
+ "sha2 0.11.3",
  "tokio",
  "tokio-rustls",
  "webpki-roots",
@@ -1583,7 +1592,7 @@ dependencies = [
  "ring",
  "rustls",
  "serde_json",
- "sha2",
+ "sha2 0.11.3",
  "tokio",
  "tokio-stream",
  "tokio-util",
@@ -1597,7 +1606,7 @@ dependencies = [
  "base64 0.23.1",
  "chrono",
  "chrono-tz",
- "hmac",
+ "hmac 0.13.0",
  "mt-core",
  "mt-db",
  "mt-flow",
@@ -1608,7 +1617,7 @@ dependencies = [
  "rustls",
  "serde",
  "serde_json",
- "sha2",
+ "sha2 0.11.3",
  "tempfile",
  "tokio",
  "tokio-rustls",
@@ -2430,6 +2439,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "sha2"
+version = "0.11.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "820083d430c52864bf834423fc988cbcf61685d6f9d22a765a64e3f6cfe3521c"
+dependencies = [
+ "cfg-if",
+ "cpufeatures 0.3.2",
+ "digest 0.11.3",
+]
+
+[[package]]
 name = "sharded-slab"
 version = "0.1.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2555,7 +2575,7 @@ dependencies = [
  "percent-encoding",
  "serde",
  "serde_json",
- "sha2",
+ "sha2 0.10.9",
  "smallvec",
  "thiserror",
  "tokio",
@@ -2593,7 +2613,7 @@ dependencies = [
  "quote",
  "serde",
  "serde_json",
- "sha2",
+ "sha2 0.10.9",
  "sqlx-core",
  "sqlx-postgres",
  "syn 2.0.119",
@@ -2620,7 +2640,7 @@ dependencies = [
  "futures-util",
  "hex",
  "hkdf",
- "hmac",
+ "hmac 0.12.1",
  "home",
  "itoa",
  "log",
@@ -2630,7 +2650,7 @@ dependencies = [
  "rand 0.8.8",
  "serde",
  "serde_json",
- "sha2",
+ "sha2 0.10.9",
  "smallvec",
  "sqlx-core",
  "stringprep",

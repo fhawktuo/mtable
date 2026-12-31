@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use base64::Engine as _;
 use chrono::{TimeDelta, Utc};
-use hmac::{Hmac, Mac};
+use hmac::{Hmac, KeyInit, Mac};
 use mt_core::{audit::new_handle, settings::DingTalkSettings, settings::Settings};
 use mt_db::{Pools, audit};
 use mt_worker::anchors::{anchor_round_at, is_overdue};
