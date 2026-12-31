@@ -211,10 +211,13 @@ def write_notice(pr, data):
 def current(pr, base):
     latest = api(f"pulls/{pr['number']}")
     if (latest["state"] != "open" or latest["draft"] or latest["base"]["ref"] != "main"
-            or latest["head"]["sha"] != pr["head"]["sha"] or
-            latest["head"]["ref"] != pr["head"]["ref"] or latest["base"]["sha"] != base
+            or latest["head"]["sha"] != pr["head"]["sha"]
+            or latest["head"]["ref"] != pr["head"]["ref"]
+            or latest["base"]["sha"] != pr["base"]["sha"]
             or {x["name"] for x in latest["labels"]} != {x["name"] for x in pr["labels"]}):
         raise Wait("PR changed during validation")
+    if api("branches/main")["commit"]["sha"] != base:
+        raise Wait("main advanced during validation")
     return latest
 
 
@@ -312,7 +315,9 @@ def main():
     for item in prs:
         number = item["number"]
         pr = api(f"pulls/{number}")
-        if not eligible(pr, repo) or pr["base"]["sha"] != base:
+        # base.sha can still point at the original snapshot on a behind PR.
+        # reconcile compares the signed parent to the live main branch instead.
+        if not eligible(pr, repo):
             continue
         try:
             outcome = reconcile(pr, base, apply)

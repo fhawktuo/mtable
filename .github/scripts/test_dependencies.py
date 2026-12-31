@@ -43,6 +43,7 @@ class DependencyPolicy(unittest.TestCase):
                 return {"data": {"createCommitOnBranch": {"commit": {"oid": "notice"}}}}
             return {"merged": True}
         return {
+            "branches/main": {"commit": {"sha": "base"}},
             "pulls/7": self.pr, "commits/head": self.update, "commits/notice": self.follow,
             f"contents/{dep.NOTICE}?ref=base": {"content": base64.b64encode(self.raw)},
             f"contents/{dep.NOTICE}?ref=notice": {"content": base64.b64encode(self.changed)},
@@ -207,6 +208,44 @@ class DependencyPolicy(unittest.TestCase):
                 check(run, jobs)
         with self.assertRaises(dep.Wait):
             check({**run, "status": "in_progress"}, good)
+
+    def test_behind_pr_with_old_snapshot_is_synchronized_once(self):
+        self.pr["base"]["sha"] = "old"
+        self.pr["mergeable_state"] = "behind"
+        self.pr["labels"] = [{"name": dep.REVIEW}]
+        self.update["parents"][0]["sha"] = "old"
+
+        def queue(path, **kwargs):
+            if path == "":
+                return {"allow_auto_merge": True}
+            if path.startswith("pulls?"):
+                return [self.pr]
+            if path.startswith("issues/7/comments?") and self.writes:
+                return [{"user": {"login": "app[bot]"}, "body": self.writes[0][1]["body"]}]
+            return self.respond(path, **kwargs)
+
+        with patch.object(dep, "api", side_effect=queue), patch.dict(os.environ, APPLY="true"), \
+                patch.object(dep, "run_for"), patch("builtins.print"):
+            dep.main()
+            dep.main()
+        self.assertEqual([path for path, _ in self.writes], ["issues/7/comments"])
+        self.assertTrue(self.writes[0][1]["body"].startswith("@dependabot rebase"))
+
+    def test_live_main_advancing_during_validation_stops_writes(self):
+        def advanced(path, **kwargs):
+            if path == "branches/main":
+                return {"commit": {"sha": "new"}}
+            return self.respond(path, **kwargs)
+
+        with patch.object(dep, "api", side_effect=advanced):
+            with self.assertRaisesRegex(dep.Wait, "main advanced"):
+                self.reconcile()
+            with self.assertRaisesRegex(dep.Wait, "main advanced"):
+                self.reconcile(self.changed)
+            self.update["parents"][0]["sha"] = "old"
+            with self.assertRaisesRegex(dep.Wait, "main advanced"):
+                self.reconcile()
+        self.assertFalse(self.writes)
 
     def test_refresh_before_writes(self):
         for changed in ({"draft": True}, {"head": {"sha": "other"}},
