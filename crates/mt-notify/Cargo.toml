@@ -10,7 +10,7 @@ description = "邮件与群机器人通知渠道适配器"
 [dependencies]
 ring = "0.17"
 mt-core.workspace = true
-base64 = "0.22"
+base64 = "0.23"
 chrono.workspace = true
 hmac.workspace = true
 reqwest.workspace = true

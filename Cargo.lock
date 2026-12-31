@@ -1411,7 +1411,7 @@ version = "0.1.0"
 dependencies = [
  "arc-swap",
  "axum",
- "base64 0.22.1",
+ "base64 0.23.1",
  "bytes",
  "chrono",
  "chrono-tz",
@@ -1480,7 +1480,7 @@ dependencies = [
 name = "mt-db"
 version = "0.1.0"
 dependencies = [
- "base64 0.22.1",
+ "base64 0.23.1",
  "bytes",
  "chrono",
  "chrono-tz",
@@ -1506,7 +1506,7 @@ name = "mt-flow"
 version = "0.1.0"
 dependencies = [
  "axum",
- "base64 0.22.1",
+ "base64 0.23.1",
  "chrono-tz",
  "jsonrepair-rs",
  "mt-core",
@@ -1525,7 +1525,7 @@ dependencies = [
 name = "mt-notify"
 version = "0.1.0"
 dependencies = [
- "base64 0.22.1",
+ "base64 0.23.1",
  "chrono",
  "hmac",
  "mt-core",
@@ -1594,7 +1594,7 @@ dependencies = [
 name = "mt-worker"
 version = "0.1.0"
 dependencies = [
- "base64 0.22.1",
+ "base64 0.23.1",
  "chrono",
  "chrono-tz",
  "hmac",

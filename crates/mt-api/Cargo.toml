@@ -9,7 +9,7 @@ description = "HTTP 接口：axum 路由 + 提取器 + 错误映射 + 托管前�
 
 [dependencies]
 arc-swap.workspace = true
-base64 = "0.22"
+base64 = "0.23"
 mt-auth.workspace = true
 mt-core.workspace = true
 mt-flow.workspace = true
