@@ -1,0 +1,47 @@
+name: 问题反馈
+description: 报告可以复现的错误或异常行为
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        涉及安全问题请使用[私密报告](https://github.com/fhawktuo/mtable/security/advisories/new)。请用虚构数据复现，并移除日志和截图里的令牌、个人信息及私有地址。
+  - type: input
+    id: version
+    attributes:
+      label: 版本或提交号
+      description: 可运行 mtable --version，或填写镜像标签和提交号。
+      placeholder: v0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: deployment
+    attributes:
+      label: 运行方式
+      options:
+        - Docker 或 Compose
+        - Linux 单文件程序
+        - 源码构建
+        - 前端预览
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤
+      description: 请从一个空白数据空间或最小示例开始，列出操作顺序。涉及浏览器或数据库时请附上版本。
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 预期结果与实际结果
+      description: 请说明哪一步出现偏差，以及是否每次都发生。
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 已脱敏的截图或日志（可选）
+      description: 请勿上传 .env、完整配置、数据库备份或真实业务数据。

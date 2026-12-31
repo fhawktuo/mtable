@@ -1,5 +1,9 @@
 # mtable
 
+[![主分支构建](https://github.com/fhawktuo/mtable/actions/workflows/release.yml/badge.svg?branch=main&event=push)](https://github.com/fhawktuo/mtable/actions/workflows/release.yml?query=branch%3Amain)
+[![最新正式版](https://img.shields.io/github/v/release/fhawktuo/mtable)](https://github.com/fhawktuo/mtable/releases/latest)
+[![Apache-2.0](https://img.shields.io/github/license/fhawktuo/mtable)](LICENSE)
+
 mtable 是一款可自托管的开源多维表格，适合家庭和小团队共同管理任务、订单和账目。
 
 同一张任务表，可以用网格批量录入，用看板跟进状态，用日历查看截止日期。关联客户、商品和订单后，还可以在仪表盘里按月汇总销售额。

@@ -19,6 +19,9 @@ env:
 
 jobs:
   checks:
+    permissions:
+      actions: read
+      contents: read
     uses: ./.github/workflows/ci.yml
 
   build:
@@ -109,10 +112,27 @@ jobs:
     if: github.event_name == 'push' && github.ref_type == 'tag'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    concurrency:
+      group: publish-stable
+      cancel-in-progress: false
     permissions:
+      actions: read
       contents: write
       packages: write
+      id-token: write
+      attestations: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Another version may have shipped while the matrix ran. Check again inside the lock.
+      - name: Recheck eligibility before writing any package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/release.py check
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: 'v3.1.5'
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: mtable-linux-*
@@ -123,7 +143,8 @@ jobs:
           pattern: image-*
           path: images
           merge-multiple: true
-      - name: Publish multi-platform image and GitHub Release
+      - name: Push the tested version and resolve its multi-platform digest
+        id: image
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -135,12 +156,56 @@ jobs:
           for arch in amd64 arm64; do
             zstd -dc "images/image-$arch.tar.zst" | docker load
             test "$(docker image inspect "mtable:$arch" --format '{{.Architecture}}')" = "$arch"
+            test "$(docker image inspect "mtable:$arch" --format '{{index .Config.Labels "org.opencontainers.image.revision"}}')" = "$GITHUB_SHA"
             docker tag "mtable:$arch" "$image:$tag-$arch"
             docker push "$image:$tag-$arch"
           done
-          docker buildx imagetools create -t "$image:$tag" -t "$image:latest" \
+          docker buildx imagetools create --metadata-file index.json -t "$image:$tag" \
             "$image:$tag-amd64" "$image:$tag-arm64"
-          docker buildx imagetools inspect "$image:$tag"
-          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "mtable $tag" --generate-notes --notes "Docker: \`docker pull $image:$tag\`" \
-            out/mtable-linux-{amd64,arm64}.tar.gz out/SHA256SUMS
+          digest=$(jq -er '.["containerimage.descriptor"].digest | select(test("^sha256:[0-9a-f]{64}$"))' index.json)
+          docker buildx imagetools inspect "$image@$digest" --raw | \
+            jq -e '([.manifests[].platform | .os + "/" + .architecture] | sort) == ["linux/amd64","linux/arm64"]'
+          echo "name=$image" >> "$GITHUB_OUTPUT"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
+      - name: Sign release files and the image index with Sigstore
+        env:
+          IMAGE: ${{ steps.image.outputs.name }}
+          DIGEST: ${{ steps.image.outputs.digest }}
+        run: |
+          for file in out/mtable-linux-{amd64,arm64}.tar.gz out/SHA256SUMS; do
+            cosign sign-blob --yes --bundle "$file.sigstore.json" "$file"
+          done
+          cosign sign --yes "$IMAGE@$DIGEST"
+
+      - name: Attest release files
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            out/mtable-linux-amd64.tar.gz
+            out/mtable-linux-arm64.tar.gz
+            out/SHA256SUMS
+
+      - name: Attest multi-platform image
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ${{ steps.image.outputs.name }}
+          subject-digest: ${{ steps.image.outputs.digest }}
+          push-to-registry: true
+          create-storage-record: false
+
+      - name: Publish signed downloads, then promote the exact signed image
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ${{ steps.image.outputs.name }}
+          DIGEST: ${{ steps.image.outputs.digest }}
+        shell: bash
+        run: |
+          tag="$GITHUB_REF_NAME"
+          notes=$(python3 .github/scripts/release.py notes "$DIGEST")
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag --latest \
+            --title "mtable $tag" --generate-notes --notes "$notes" \
+            out/mtable-linux-{amd64,arm64}.tar.gz out/SHA256SUMS \
+            out/mtable-linux-{amd64,arm64}.tar.gz.sigstore.json out/SHA256SUMS.sigstore.json
+          docker buildx imagetools create --metadata-file latest.json -t "$IMAGE:latest" "$IMAGE@$DIGEST"
+          test "$(jq -er '.["containerimage.descriptor"].digest' latest.json)" = "$DIGEST"

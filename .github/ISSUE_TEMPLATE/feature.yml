@@ -1,0 +1,25 @@
+name: 功能建议
+description: 介绍一个使用场景和希望改进的地方
+title: "[Feature] "
+body:
+  - type: markdown
+    attributes:
+      value: 请先搜索已有建议。举例时请使用虚构数据。
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 想完成什么任务
+      description: 谁在什么场景下使用，当前操作遇到了什么困难？
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: 希望怎样操作
+      description: 请举一个具体例子，说明完成后应该看到什么结果。
+    validations:
+      required: true
+  - type: textarea
+    id: alternative
+    attributes:
+      label: 目前的替代办法和限制（可选）

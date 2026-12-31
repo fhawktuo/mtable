@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 私密报告安全问题
+    url: https://github.com/fhawktuo/mtable/security/advisories/new
+    about: 请通过此入口发送安全问题的复现步骤和影响范围，避免公开披露。
