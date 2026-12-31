@@ -8,7 +8,7 @@ use crate::{
     tables,
 };
 use base64::{Engine, engine::general_purpose::STANDARD};
-use hmac::{Hmac, Mac};
+use hmac::{Hmac, KeyInit, Mac};
 use mt_core::{
     AppError,
     error::ErrorCode,

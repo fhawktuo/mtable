@@ -235,7 +235,7 @@ pub fn task_key(instructions: &str, candidates: &[Value]) -> String {
     h.update(instructions.as_bytes());
     h.update(b"\n");
     h.update(paths.join("\n").as_bytes());
-    format!("{:x}", h.finalize())
+    h.finalize().iter().map(|b| format!("{b:02x}")).collect()
 }
 
 /// 发请求前的检查（大小、地址、DNS、内网策略）的产物。这些检查失败是配置错误，不进 llm_call。
@@ -810,6 +810,11 @@ mod tests {
             json!({"id":"2","name":"餐饮","path":["餐饮"]}),
         ];
         let b: Vec<Value> = a.iter().rev().cloned().collect();
+        // 与 sha2 0.10 的小写十六进制结果一致，已有训练任务仍能按原键匹配。
+        assert_eq!(
+            task_key("分类", &a),
+            "53ada2fd745f8407780804e1b85cb319b0047c4e3fef40e8f6e0eb66ff70fc29"
+        );
         assert_eq!(task_key("分类", &a), task_key("分类", &b));
         assert_ne!(task_key("分类", &a), task_key("分类。", &a));
         assert_ne!(task_key("分类", &a), task_key("分类", &a[..1]));

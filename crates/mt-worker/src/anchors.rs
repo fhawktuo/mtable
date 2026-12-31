@@ -12,7 +12,7 @@ use std::{sync::Arc, time::Duration};
 
 use base64::Engine as _;
 use chrono::{DateTime, TimeDelta, Utc};
-use hmac::{Hmac, Mac};
+use hmac::{Hmac, KeyInit, Mac};
 use mt_core::{
     audit::{AnchorHealth, AnchorInfo, AuditHandle, AuditStatus},
     error::AppError,

@@ -8,7 +8,7 @@ pub mod directory;
 
 use argon2::{Argon2, PasswordHash, PasswordHasher, PasswordVerifier};
 use mt_core::error::AppError;
-use rand::{RngCore, rngs::OsRng};
+use rand::{TryRng, rngs::SysRng};
 use sha2::{Digest, Sha256};
 
 /// 个人令牌明文的前缀（`Authorization: Bearer mt_…`）。
@@ -45,7 +45,7 @@ pub fn burn_a_hash(password: &str) {
 /// 生成一条令牌的明文（不带前缀）。
 pub fn random_token() -> Result<String, AppError> {
     let mut bytes = [0u8; TOKEN_BYTES];
-    OsRng.try_fill_bytes(&mut bytes).unwrap_or_else(|e| {
+    SysRng.try_fill_bytes(&mut bytes).unwrap_or_else(|e| {
         // 取不到系统随机数就没法安全地发令牌，直接 panic：这台机器不该对外服务。
         panic!("系统随机数不可用：{e}");
     });
@@ -133,6 +133,30 @@ mod tests {
         assert!(t.starts_with("mt_") && t.len() == 46, "{t}");
         assert_eq!(token_hash("mt_abc").len(), 64);
         assert_ne!(token_hash("mt_abc"), token_hash("mt_abd"));
+    }
+
+    #[test]
+    fn pre_upgrade_token_hash_and_share_grant_still_match() {
+        use mt_core::share::{GrantClaims, issue_grant, verify_grant};
+
+        // 用 sha2 0.10 和 hmac 0.12 生成的固定样例，同时验证旧授权和新签发结果。
+        let hash = token_hash("mt_abc");
+        assert_eq!(
+            hash,
+            "f916cee80d75587885fb6197f2a56b2e950ebd29ed5fa6d989af5079e68646db"
+        );
+        let claims = GrantClaims {
+            share_id: uuid::Uuid::nil(),
+            version: 3,
+            exp: 1_700_000_000_000,
+        };
+        let grant = concat!(
+            "ms1.eyJzaGFyZV9pZCI6IjAwMDAwMDAwLTAwMDAtMDAwMC0wMDAwLTAwMDAw",
+            "MDAwMDAwMCIsInZlcnNpb24iOjMsImV4cCI6MTcwMDAwMDAwMDAwMH0",
+            ".rvxSsZ2Ez9gJD8EfhX9wqG7zKK2Tdmp0WX3d-1kpNEA",
+        );
+        assert_eq!(verify_grant(&hash, grant).unwrap(), claims);
+        assert_eq!(issue_grant(&hash, &claims), grant);
     }
 
     #[test]
