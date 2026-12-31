@@ -295,8 +295,8 @@ npm @ant-design/fast-color@3.0.1                    MIT
 npm @ant-design/icons-svg@4.6.0                     MIT
 npm @ant-design/icons@6.3.4                         MIT
 npm @ant-design/react-slick@2.0.0                   MIT
-npm @babel/runtime@7.29.17                          MIT
-npm @babel/runtime@8.1.5                            MIT
+npm @babel/runtime@7.29.20                          MIT
+npm @babel/runtime@8.1.8                            MIT
 npm @dnd-kit/accessibility@3.1.1                    MIT
 npm @dnd-kit/core@6.3.1                             MIT
 npm @dnd-kit/sortable@10.0.0                        MIT
@@ -347,8 +347,8 @@ npm @rc-component/upload@1.1.1                      MIT
 npm @rc-component/util@1.14.1                       MIT
 npm @rc-component/virtual-list@1.6.1                MIT
 npm @remix-run/route-pattern@0.22.1                 MIT
-npm @tanstack/react-virtual@3.14.33                 MIT
-npm @tanstack/virtual-core@3.19.18                  MIT
+npm @tanstack/react-virtual@3.15.4                  MIT
+npm @tanstack/virtual-core@3.22.2                   MIT
 npm @types/d3-color@3.1.3                           MIT
 npm @types/d3-drag@3.0.7                            MIT
 npm @types/d3-interpolate@3.0.4                     MIT
@@ -356,10 +356,10 @@ npm @types/d3-selection@3.0.14                      MIT
 npm @types/d3-transition@3.0.9                      MIT
 npm @types/d3-zoom@3.0.9                            MIT
 npm @types/react-dom@19.3.0                         MIT
-npm @types/react@19.3.3                             MIT
+npm @types/react@19.3.4                             MIT
 npm @xyflow/react@13.1.0                            MIT
 npm @xyflow/system@1.0.2                            MIT
-npm antd@6.7.3                                      MIT
+npm antd@6.7.5                                      MIT
 npm classcat@5.0.5                                  MIT
 npm clsx@2.1.1                                      MIT
 npm compute-scroll-into-view@3.2.2                  MIT
@@ -384,9 +384,9 @@ npm react-draggable@5.0.0                           MIT
 npm react-grid-layout@3.1.0                         MIT
 npm react-is@19.3.1                                 MIT
 npm react-resizable@5.0.0                           MIT
-npm react-router@8.5.4                              MIT
+npm react-router@8.5.5                              MIT
 npm react@19.3.1                                    MIT
-npm rolldown@1.4.0                                  MIT
+npm rolldown@1.6.0                                  MIT
 npm scheduler@0.28.0                                MIT
 npm scroll-into-view-if-needed@3.2.1                MIT
 npm string-convert@0.2.1                            MIT
@@ -395,9 +395,9 @@ npm tailwindcss@4.3.5                               MIT
 npm throttle-debounce@5.0.2                         MIT
 npm tslib@2.3.0                                     0BSD
 npm tslib@2.9.1                                     0BSD
-npm vite@8.4.2                                      MIT
+npm vite@8.4.6                                      MIT
 npm zrender@6.1.0                                   BSD-3-Clause
-npm zustand@5.1.0                                   MIT
+npm zustand@5.1.1                                   MIT
 
 License texts and attributions
 
@@ -13155,8 +13155,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ============================================================================
-npm @babel/runtime@7.29.17 (MIT) / LICENSE
-npm @babel/runtime@8.1.5 (MIT) / LICENSE
+npm @babel/runtime@7.29.20 (MIT) / LICENSE
+npm @babel/runtime@8.1.8 (MIT) / LICENSE
 
 MIT License
 
@@ -13456,8 +13456,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ============================================================================
-npm @tanstack/react-virtual@3.14.33 (MIT) / LICENSE
-npm @tanstack/virtual-core@3.19.18 (MIT) / LICENSE
+npm @tanstack/react-virtual@3.15.4 (MIT) / LICENSE
+npm @tanstack/virtual-core@3.22.2 (MIT) / LICENSE
 
 MIT License
 
@@ -13489,7 +13489,7 @@ npm @types/d3-selection@3.0.14 (MIT) / LICENSE
 npm @types/d3-transition@3.0.9 (MIT) / LICENSE
 npm @types/d3-zoom@3.0.9 (MIT) / LICENSE
 npm @types/react-dom@19.3.0 (MIT) / LICENSE
-npm @types/react@19.3.3 (MIT) / LICENSE
+npm @types/react@19.3.4 (MIT) / LICENSE
 
 MIT License
 
@@ -13540,7 +13540,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ============================================================================
-npm antd@6.7.3 (MIT) / LICENSE
+npm antd@6.7.5 (MIT) / LICENSE
 
 MIT LICENSE
 
@@ -14145,7 +14145,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ============================================================================
-npm react-router@8.5.4 (MIT) / LICENSE.md
+npm react-router@8.5.5 (MIT) / LICENSE.md
 
 MIT License
 
@@ -14172,7 +14172,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ============================================================================
-npm rolldown@1.4.0 (MIT) / LICENSE
+npm rolldown@1.6.0 (MIT) / LICENSE
 
 MIT License
 
@@ -14201,7 +14201,7 @@ end of terms and conditions
 The licenses of externally maintained libraries from which parts of the Software is derived are listed [here](https://github.com/rolldown/rolldown/blob/main/THIRD-PARTY-LICENSE).
 
 ============================================================================
-npm rolldown@1.4.0 (MIT) / THIRD-PARTY-LICENSE
+npm rolldown@1.6.0 (MIT) / THIRD-PARTY-LICENSE
 
 The MIT License (MIT)
 
@@ -14994,7 +14994,7 @@ PERFORMANCE OF THIS SOFTWARE.
 ***************************************************************************** */
 
 ============================================================================
-npm vite@8.4.2 (MIT) / LICENSE.md
+npm vite@8.4.6 (MIT) / LICENSE.md
 
 # Vite core license
 Vite is released under the MIT license:
@@ -15691,36 +15691,6 @@ Repository: https://github.com/Rich-Harris/estree-walker
 
 ---------------------------------------
 
-## etag
-License: MIT
-By: Douglas Christopher Wilson, David Björklund
-Repository: https://github.com/jshttp/etag
-
-> (The MIT License)
->
-> Copyright (c) 2014-2016 Douglas Christopher Wilson
->
-> Permission is hereby granted, free of charge, to any person obtaining
-> a copy of this software and associated documentation files (the
-> 'Software'), to deal in the Software without restriction, including
-> without limitation the rights to use, copy, modify, merge, publish,
-> distribute, sublicense, and/or sell copies of the Software, and to
-> permit persons to whom the Software is furnished to do so, subject to
-> the following conditions:
->
-> The above copyright notice and this permission notice shall be
-> included in all copies or substantial portions of the Software.
->
-> THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND,
-> EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-> MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
-> IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-> CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
-> TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
-> SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
----------------------------------------
-
 ## finalhandler
 License: MIT
 By: Douglas Christopher Wilson
@@ -16186,7 +16156,7 @@ Repository: https://github.com/lodash/lodash
 ## magic-string
 License: MIT
 By: Rich Harris
-Repository: https://github.com/Rich-Harris/magic-string
+Repository: https://github.com/made-in-common/magic-string
 
 > Copyright 2018 Rich Harris
 >
@@ -17351,7 +17321,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ============================================================================
-npm zustand@5.1.0 (MIT) / LICENSE
+npm zustand@5.1.1 (MIT) / LICENSE
 
 MIT License
 
