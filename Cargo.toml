@@ -47,7 +47,7 @@ tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 dotenvy = "0.15"
 # M4：密码哈希（argon2id）+ 随机令牌
 argon2 = "0.6"
-rand = "0.8"
+rand = "0.10"
 # M4 实时：SSE 的流（BroadcastStream 要 sync 特性）
 tokio-stream = { version = "0.1", features = ["sync"] }
 # M5 导出：写 XLSX（在内存里拼好，再交给存储层落盘）
